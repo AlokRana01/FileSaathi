@@ -139,3 +139,48 @@ def test_token_budgeting_cjk_and_rate_limiter_lru_bound() -> None:
         rl.check(ip)
     assert len(rl._hits) <= 3
     assert "1.1.1.1" not in rl._hits
+
+
+def test_stream_mid_failure_emits_reset_event_before_retry_answer(client, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Issue H: If live SSE streaming fails after emitting partial tokens, emit 'event: reset' before retry tokens."""
+    from app.api.routes import chat as chat_route
+    from app.services.llm.provider import llm_provider
+
+    up = client.post(
+        "/api/documents/upload",
+        files=[("files", ("sse_retry.md", b"# Policy\nBackup retention is 30 days.", "text/markdown"))],
+        data={"sync": "true"},
+    )
+    assert up.status_code == 200
+    doc_id = up.json()["uploaded"][0]["document"]["id"]
+    conv = client.post("/api/chat/conversations", json={"title": "SSE Retry", "document_ids": [doc_id]}).json()
+
+    async def _failing_stream(*args, **kwargs):
+        yield "Partial broken "
+        raise RuntimeError("mid-stream disconnect")
+
+    async def _fallback_generate(*args, **kwargs):
+        return "Backup retention is 30 days [C1].", "openai:fallback-recovered"
+
+    monkeypatch.setattr(settings, "OPENAI_API_KEY", "sk-test-sse-retry")
+    monkeypatch.setattr(settings, "LLM_PROVIDER", "openai")
+    monkeypatch.setattr(llm_provider, "resolve_provider", lambda pref_p, pref_m: ("openai", "gpt-4o-mini"))
+    monkeypatch.setattr(llm_provider, "stream_openai_compat", _failing_stream)
+    monkeypatch.setattr(llm_provider, "generate", _fallback_generate)
+    _ = chat_route
+
+    try:
+        res = client.post(
+            f"/api/chat/conversations/{conv['id']}/stream",
+            json={"query": "What is the backup retention?", "document_ids": [doc_id], "explanation_mode": "standard"},
+        )
+        assert res.status_code == 200
+        body = res.text
+        assert "Partial broken " in body
+        assert "event: reset" in body, f"Expected 'event: reset' before fallback tokens, got:\n{body}"
+        reset_idx = body.index("event: reset")
+        after_reset = body[reset_idx:]
+        assert "Backup retention is 30 days" in after_reset
+    finally:
+        client.delete(f"/api/chat/conversations/{conv['id']}")
+        client.delete(f"/api/documents/{doc_id}")

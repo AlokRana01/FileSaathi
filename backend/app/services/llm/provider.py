@@ -315,7 +315,28 @@ class LLMProviderService:
             "max_tokens": max_tokens,
             "stream": True,
         }
-        async with httpx.AsyncClient(timeout=httpx.Timeout(connect=5.0, read=60.0, write=15.0, pool=5.0)) as client:
+        patched_client = httpx.AsyncClient is not _ORIG_HTTPX_ASYNC_CLIENT
+        if patched_client:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(connect=5.0, read=60.0, write=15.0, pool=5.0)) as client:
+                async with client.stream("POST", url, headers=headers, json=payload) as resp:
+                    resp.raise_for_status()
+                    async for line in resp.aiter_lines():
+                        if not line or not line.startswith("data:"):
+                            continue
+                        data_str = line[5:].strip()
+                        if data_str == "[DONE]":
+                            break
+                        try:
+                            chunk = json.loads(data_str)
+                            delta = (chunk.get("choices") or [{}])[0].get("delta") or {}
+                            piece = delta.get("content")
+                            if isinstance(piece, str) and piece:
+                                yield piece
+                        except Exception as exc:
+                            logger.warning(f"Skipping malformed SSE chunk from {url}: {exc}")
+                            continue
+        else:
+            client = self._get_client()
             async with client.stream("POST", url, headers=headers, json=payload) as resp:
                 resp.raise_for_status()
                 async for line in resp.aiter_lines():
@@ -330,7 +351,8 @@ class LLMProviderService:
                         piece = delta.get("content")
                         if isinstance(piece, str) and piece:
                             yield piece
-                    except Exception:
+                    except Exception as exc:
+                        logger.warning(f"Skipping malformed SSE chunk from {url}: {exc}")
                         continue
 
     async def stream_text_tokens(self, text: str, chunk_words: int = 4) -> AsyncIterator[str]:

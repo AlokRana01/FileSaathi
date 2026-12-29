@@ -235,6 +235,7 @@ export const api = {
     handlers: {
       onMeta?: (meta: { user_message: ChatMessage; model_used?: string; rewritten_query?: string }) => void;
       onToken: (token: string) => void;
+      onReset?: () => void;
       onCitations: (data: { citations: Citation[]; verification_summary: Record<string, unknown> }) => void;
       onDone: (assistantMessage: ChatMessage) => void;
     },
@@ -282,10 +283,13 @@ export const api = {
           } else if (ev.event === "token" && ev.data && typeof ev.data === "object") {
             const tok = (ev.data as { token?: unknown }).token;
             if (typeof tok === "string") handlers.onToken(tok);
+          } else if (ev.event === "reset") {
+            handlers.onReset?.();
           } else if (ev.event === "citations" && ev.data && typeof ev.data === "object") {
             handlers.onCitations(ev.data as { citations: Citation[]; verification_summary: Record<string, unknown> });
           } else if (ev.event === "done" && ev.data && typeof ev.data === "object") {
-            handlers.onDone(ev.data as ChatMessage);
+            const payloadObj = ev.data as { assistant_message?: ChatMessage };
+            handlers.onDone(payloadObj.assistant_message ?? (ev.data as ChatMessage));
           }
         }
       }
@@ -293,7 +297,8 @@ export const api = {
         const { events } = parseSseEventsFromBuffer(`${buffer}\n\n`);
         for (const ev of events) {
           if (ev.event === "done" && ev.data && typeof ev.data === "object") {
-            handlers.onDone(ev.data as ChatMessage);
+            const payloadObj = ev.data as { assistant_message?: ChatMessage };
+            handlers.onDone(payloadObj.assistant_message ?? (ev.data as ChatMessage));
           }
         }
       }

@@ -183,6 +183,7 @@ export const ChatPage: React.FC = () => {
         },
         {
           onToken: (tok) => setStreamingContent((prev) => prev + tok),
+          onReset: () => setStreamingContent(""),
           onCitations: () => {},
           onDone: () => {
             qc.invalidateQueries({ queryKey: ["messages", convId] });

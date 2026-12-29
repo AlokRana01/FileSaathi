@@ -10,6 +10,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.auth import get_current_user
+from app.core.config import settings
 from app.db.models import ChatMessage, CitationRecord, Conversation, Document, User, UserSetting
 from app.db.session import SessionLocal, get_db
 from app.schemas.chat import (
@@ -409,6 +410,7 @@ async def stream_question(
         # True incremental SSE token streaming when OpenAI-compatible provider active
         raw_accum: List[str] = []
         streamed_live = False
+        stream_interrupted = False
         openai_compat_urls = {
             "openai": ("https://api.openai.com/v1", llm_provider._api_key_for("openai")),
             "groq": ("https://api.groq.com/openai/v1", llm_provider._api_key_for("groq")),
@@ -422,13 +424,14 @@ async def stream_question(
                     api_key=api_key,
                     model=model,
                     messages=prep["messages"],
-                    temperature=0.1,
-                    max_tokens=2048,
+                    temperature=settings.LLM_TEMPERATURE,
+                    max_tokens=settings.LLM_MAX_TOKENS,
                 ):
                     raw_accum.append(piece)
                     streamed_live = True
                     yield f"event: token\ndata: {json.dumps({'token': piece})}\n\n"
             except Exception:
+                stream_interrupted = streamed_live
                 raw_accum.clear()
                 streamed_live = False
 
@@ -454,6 +457,8 @@ async def stream_question(
         assistant_out = assistant_msg_out.model_dump(mode="json")
 
         if not streamed_live:
+            if stream_interrupted:
+                yield f"event: reset\ndata: {json.dumps({'reason': 'stream_retry'})}\n\n"
             async for tok in llm_provider.stream_text_tokens(assistant_out["content"]):
                 yield f"event: token\ndata: {json.dumps({'token': tok})}\n\n"
 

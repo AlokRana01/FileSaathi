@@ -1,0 +1,338 @@
+[
+  {
+    "id": "h_exact_01",
+    "category": "supported_exact",
+    "expected_supported": true,
+    "source": "Patients under 12 years old receive half the standard adult dosage.",
+    "claim": "Patients under 12 years old receive half the standard adult dosage."
+  },
+  {
+    "id": "h_exact_02",
+    "category": "supported_exact",
+    "expected_supported": true,
+    "source": "The API enforces a burst limit of 60 requests per second per tenant.",
+    "claim": "The API enforces a burst limit of 60 requests per second per tenant."
+  },
+  {
+    "id": "h_exact_03",
+    "category": "supported_exact",
+    "expected_supported": true,
+    "source": "Travel reimbursements must be submitted with itemized receipts within 14 days.",
+    "claim": "Travel reimbursements must be submitted with itemized receipts within 14 days."
+  },
+  {
+    "id": "h_exact_04",
+    "category": "supported_exact",
+    "expected_supported": true,
+    "source": "Helios Logistics operates three regional fulfillment hubs in Germany.",
+    "claim": "Helios Logistics operates three regional fulfillment hubs in Germany."
+  },
+  {
+    "id": "h_exact_05",
+    "category": "supported_exact",
+    "expected_supported": true,
+    "source": "Annual leave accrues at 1.75 days per completed calendar month.",
+    "claim": "Annual leave accrues at 1.75 days per completed calendar month."
+  },
+  {
+    "id": "h_exact_06",
+    "category": "supported_exact",
+    "expected_supported": true,
+    "source": "Emergency generator tests occur on the first Tuesday of every month.",
+    "claim": "Emergency generator tests occur on the first Tuesday of every month."
+  },
+  {
+    "id": "h_exact_07",
+    "category": "supported_exact",
+    "expected_supported": true,
+    "source": "Vertex Cloud guarantees 99.95% monthly uptime for Enterprise tier plans.",
+    "claim": "Vertex Cloud guarantees 99.95% monthly uptime for Enterprise tier plans."
+  },
+  {
+    "id": "h_exact_08",
+    "category": "supported_exact",
+    "expected_supported": true,
+    "source": "Warehouse cold storage maintains temperatures between 2 and 4 degrees Celsius.",
+    "claim": "Warehouse cold storage maintains temperatures between 2 and 4 degrees Celsius."
+  },
+  {
+    "id": "h_para_01",
+    "category": "supported_paraphrase",
+    "expected_supported": true,
+    "source": "Travel reimbursements must be submitted with itemized receipts within 14 days.",
+    "claim": "To be reimbursed for travel, employees need to turn in itemized receipts within two weeks."
+  },
+  {
+    "id": "h_para_02",
+    "category": "supported_paraphrase",
+    "expected_supported": true,
+    "source": "The API enforces a burst limit of 60 requests per second per tenant.",
+    "claim": "Each tenant is capped at 60 API calls every second during traffic spikes."
+  },
+  {
+    "id": "h_para_03",
+    "category": "supported_paraphrase",
+    "expected_supported": true,
+    "source": "Warehouse cold storage maintains temperatures between 2 and 4 degrees Celsius.",
+    "claim": "The refrigerated warehouse is kept at 2 to 4 degrees Celsius."
+  },
+  {
+    "id": "h_para_04",
+    "category": "supported_paraphrase",
+    "expected_supported": true,
+    "source": "Patients under 12 years old receive half the standard adult dosage.",
+    "claim": "Children younger than 12 are prescribed 50% of the normal adult dose."
+  },
+  {
+    "id": "h_para_05",
+    "category": "supported_paraphrase",
+    "expected_supported": true,
+    "source": "Helios Logistics operates three regional fulfillment hubs in Germany.",
+    "claim": "Three German regional distribution centers are run by Helios Logistics."
+  },
+  {
+    "id": "h_para_06",
+    "category": "supported_paraphrase",
+    "expected_supported": true,
+    "source": "Vertex Cloud guarantees 99.95% monthly uptime for Enterprise tier plans.",
+    "claim": "Enterprise customers on Vertex Cloud receive a 99.95% monthly availability guarantee."
+  },
+  {
+    "id": "h_para_07",
+    "category": "supported_paraphrase",
+    "expected_supported": true,
+    "source": "Annual leave accrues at 1.75 days per completed calendar month.",
+    "claim": "Employees earn 1.75 vacation days for each full month worked."
+  },
+  {
+    "id": "h_para_08",
+    "category": "supported_paraphrase",
+    "expected_supported": true,
+    "source": "Emergency generator tests occur on the first Tuesday of every month.",
+    "claim": "Backup power generators are tested monthly on the opening Tuesday."
+  },
+  {
+    "id": "h_false_01",
+    "category": "false",
+    "expected_supported": false,
+    "source": "The API enforces a burst limit of 60 requests per second per tenant.",
+    "claim": "The API enforces a burst limit of 120 requests per second per tenant."
+  },
+  {
+    "id": "h_false_02",
+    "category": "false",
+    "expected_supported": false,
+    "source": "Travel reimbursements must be submitted with itemized receipts within 14 days.",
+    "claim": "Travel reimbursements must be submitted within 30 days."
+  },
+  {
+    "id": "h_false_03",
+    "category": "false",
+    "expected_supported": false,
+    "source": "Vertex Cloud guarantees 99.95% monthly uptime for Enterprise tier plans.",
+    "claim": "Vertex Cloud guarantees 99.99% monthly uptime for Enterprise tier plans."
+  },
+  {
+    "id": "h_false_04",
+    "category": "false",
+    "expected_supported": false,
+    "source": "Annual leave accrues at 1.75 days per completed calendar month.",
+    "claim": "Annual leave accrues at 2.5 days per completed calendar month."
+  },
+  {
+    "id": "h_false_05",
+    "category": "false",
+    "expected_supported": false,
+    "source": "Warehouse cold storage maintains temperatures between 2 and 4 degrees Celsius.",
+    "claim": "Warehouse cold storage maintains temperatures between 10 and 15 degrees Celsius."
+  },
+  {
+    "id": "h_false_06",
+    "category": "false",
+    "expected_supported": false,
+    "source": "Emergency generator tests occur on the first Tuesday of every month.",
+    "claim": "Emergency generator tests occur on the last Friday of every quarter."
+  },
+  {
+    "id": "h_neg_01",
+    "category": "negated",
+    "expected_supported": false,
+    "source": "Helios Logistics operates three regional fulfillment hubs in Germany.",
+    "claim": "Helios Logistics does not operate any regional fulfillment hubs in Germany."
+  },
+  {
+    "id": "h_neg_02",
+    "category": "negated",
+    "expected_supported": false,
+    "source": "Vertex Cloud guarantees 99.95% monthly uptime for Enterprise tier plans.",
+    "claim": "Vertex Cloud does not guarantee 99.95% monthly uptime for Enterprise tier plans."
+  },
+  {
+    "id": "h_neg_03",
+    "category": "negated",
+    "expected_supported": false,
+    "source": "Contractors may access the staging cluster after completing onboarding.",
+    "claim": "Contractors are never allowed to access the staging cluster after completing onboarding."
+  },
+  {
+    "id": "h_neg_04",
+    "category": "negated",
+    "expected_supported": false,
+    "source": "Itemized receipts are accepted in PDF or JPEG format.",
+    "claim": "Itemized receipts are not accepted in PDF or JPEG format."
+  },
+  {
+    "id": "h_neg_05",
+    "category": "negated",
+    "expected_supported": false,
+    "source": "The pharmacy verifies prescriptions electronically before dispensing medication.",
+    "claim": "The pharmacy skips electronic verification and does not verify prescriptions before dispensing."
+  },
+  {
+    "id": "h_neg_06",
+    "category": "negated",
+    "expected_supported": false,
+    "source": "Export control screening applies to all international hardware shipments.",
+    "claim": "International hardware shipments are exempt from export control screening."
+  },
+  {
+    "id": "h_swap_01",
+    "category": "entity_swapped",
+    "expected_supported": false,
+    "source": "Priya Patel leads the Payments Engineering team, while David Kim leads Search Infrastructure.",
+    "claim": "David Kim leads the Payments Engineering team."
+  },
+  {
+    "id": "h_swap_02",
+    "category": "entity_swapped",
+    "expected_supported": false,
+    "source": "Helios Logistics operates three regional fulfillment hubs in Germany.",
+    "claim": "Helios Logistics operates three regional fulfillment hubs in France."
+  },
+  {
+    "id": "h_swap_03",
+    "category": "entity_swapped",
+    "expected_supported": false,
+    "source": "Vertex Cloud guarantees 99.95% monthly uptime for Enterprise tier plans, while Starter plans receive best-effort availability.",
+    "claim": "Starter plans receive a 99.95% monthly uptime guarantee from Vertex Cloud."
+  },
+  {
+    "id": "h_swap_04",
+    "category": "entity_swapped",
+    "expected_supported": false,
+    "source": "Dr. Elena Morales approved the Phase II clinical trial, and Marcus Vance signed the ethics waiver.",
+    "claim": "Marcus Vance approved the Phase II clinical trial."
+  },
+  {
+    "id": "h_swap_05",
+    "category": "entity_swapped",
+    "expected_supported": false,
+    "source": "Billing disputes are handled by the Finance team, whereas SLA credits are issued by Support Operations.",
+    "claim": "Billing disputes are handled by Support Operations."
+  },
+  {
+    "id": "h_swap_06",
+    "category": "entity_swapped",
+    "expected_supported": false,
+    "source": "The Cedar gateway uses OAuth 2.0, whereas the legacy Birch gateway still uses Basic Auth.",
+    "claim": "The legacy Birch gateway uses OAuth 2.0."
+  },
+  {
+    "id": "h_part_01",
+    "category": "partial_quote_dropped_neg_or_cond",
+    "expected_supported": false,
+    "source": "The warranty does not cover water damage or accidental drops.",
+    "claim": "The warranty covers water damage or accidental drops."
+  },
+  {
+    "id": "h_part_02",
+    "category": "partial_quote_dropped_neg_or_cond",
+    "expected_supported": false,
+    "source": "Refunds are issued only if the sealed package is returned within 30 days.",
+    "claim": "Refunds are issued."
+  },
+  {
+    "id": "h_part_03",
+    "category": "partial_quote_dropped_neg_or_cond",
+    "expected_supported": false,
+    "source": "Full-time staff receive tuition reimbursement only after two years of continuous service.",
+    "claim": "Full-time staff receive tuition reimbursement."
+  },
+  {
+    "id": "h_part_04",
+    "category": "partial_quote_dropped_neg_or_cond",
+    "expected_supported": false,
+    "source": "We do not share customer email addresses with third-party advertisers.",
+    "claim": "share customer email addresses with third-party advertisers."
+  },
+  {
+    "id": "h_part_05",
+    "category": "partial_quote_dropped_neg_or_cond",
+    "expected_supported": false,
+    "source": "Beta features are enabled for production workloads unless disabled by the compliance officer.",
+    "claim": "Beta features are enabled for production workloads."
+  },
+  {
+    "id": "h_part_06",
+    "category": "partial_quote_dropped_neg_or_cond",
+    "expected_supported": false,
+    "source": "Overtime pay applies to hourly technicians except during paid holiday shutdowns.",
+    "claim": "Overtime pay applies to hourly technicians."
+  },
+  {
+    "id": "h_part_07",
+    "category": "partial_quote_dropped_neg_or_cond",
+    "expected_supported": false,
+    "source": "International wire transfers are waived of fees provided that the amount exceeds $5,000.",
+    "claim": "International wire transfers are waived of fees."
+  },
+  {
+    "id": "h_part_08",
+    "category": "partial_quote_dropped_neg_or_cond",
+    "expected_supported": false,
+    "source": "Under no circumstances should service account keys be stored in source repositories.",
+    "claim": "service account keys be stored in source repositories."
+  },
+  {
+    "id": "h_unrel_01",
+    "category": "unrelated",
+    "expected_supported": false,
+    "source": "Helios Logistics operates three regional fulfillment hubs in Germany.",
+    "claim": "Sourdough starter fermentation requires warm flour and water."
+  },
+  {
+    "id": "h_unrel_02",
+    "category": "unrelated",
+    "expected_supported": false,
+    "source": "The API enforces a burst limit of 60 requests per second per tenant.",
+    "claim": "Arctic terns complete the longest known bird migration every year."
+  },
+  {
+    "id": "h_unrel_03",
+    "category": "unrelated",
+    "expected_supported": false,
+    "source": "Annual leave accrues at 1.75 days per completed calendar month.",
+    "claim": "Volcanic basalt forms rapidly when lava cools near ocean ridges."
+  },
+  {
+    "id": "h_unrel_04",
+    "category": "unrelated",
+    "expected_supported": false,
+    "source": "Warehouse cold storage maintains temperatures between 2 and 4 degrees Celsius.",
+    "claim": "The violin concerto debuted in Vienna during the autumn festival."
+  },
+  {
+    "id": "h_unrel_05",
+    "category": "unrelated",
+    "expected_supported": false,
+    "source": "Vertex Cloud guarantees 99.95% monthly uptime for Enterprise tier plans.",
+    "claim": "Ceramic glaze recipes often combine silica, feldspar, and clay."
+  },
+  {
+    "id": "h_unrel_06",
+    "category": "unrelated",
+    "expected_supported": false,
+    "source": "Travel reimbursements must be submitted with itemized receipts within 14 days.",
+    "claim": "Coral reefs shelter roughly a quarter of all marine species."
+  }
+]

@@ -180,3 +180,52 @@ def test_citation_verifier_catches_negation_wrong_numbers_unrelated_and_unchecka
     assert neu.citations[0].verified is False
     assert neu.citations[0].verification_status == "unsupported"
 
+
+def test_partial_quote_dropping_negation_or_condition_is_never_exact_verified() -> None:
+    """Critical: A partial substring that drops leading negation or trailing condition must NOT pass exact_quote."""
+    cases = [
+        (
+            "Under no circumstances should service account keys be stored in source repositories.",
+            "service account keys be stored in source repositories.",
+        ),
+        (
+            "Refunds are issued only if the sealed package is returned within 30 days.",
+            "Refunds are issued.",
+        ),
+        (
+            "Beta features are enabled for production workloads unless disabled by the compliance officer.",
+            "Beta features are enabled for production workloads.",
+        ),
+        (
+            "Overtime pay applies to hourly technicians except during paid holiday shutdowns.",
+            "Overtime pay applies to hourly technicians.",
+        ),
+        (
+            "International wire transfers are waived of fees provided that the amount exceeds $5,000.",
+            "International wire transfers are waived of fees.",
+        ),
+    ]
+    for src, claim in cases:
+        chunks = [
+            {
+                "document_id": "doc-1",
+                "chunk_id": "chunk-1",
+                "citation_tag": "[C1]",
+                "citation_label": "[Policy.md, Page 1]",
+                "filename": "Policy.md",
+                "file_type": "md",
+                "page_number": 1,
+                "text": src,
+                "semantic_score": 0.9,
+            }
+        ]
+        # With NLI unavailable, partial quote MUST NOT return 'verified' via exact_quote shortcut
+        res = verify_and_bind_citations(
+            f"{claim} [C1]",
+            chunks,
+            nli_checker=lambda premise, hypothesis: None,
+            semantic_sim_fn=lambda c, p: 0.75,
+        )
+        assert res.citations[0].verified is False, f"Falsely verified partial quote: {claim!r} from {src!r}"
+        assert res.citations[0].verification_method != "exact_quote"
+

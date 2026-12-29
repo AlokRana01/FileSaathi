@@ -25,6 +25,11 @@ _PRECEDING_NEGATION_RE = re.compile(
     r"(?:\bnot|\bno|\bnever|\bwithout|\bcannot|\bcan't|\bdon't|\bdoesn't|\bdidn't|\bwon't)\s+$",
     re.I,
 )
+_CONDITION_RE = re.compile(
+    r"\b(only\s+(?:if|after|when|for|with|under)|unless|except(?:\s+(?:for|when|during|if))?|"
+    r"provided\s+that|subject\s+to|excluding|contingent\s+on|as\s+long\s+as)\b",
+    re.I,
+)
 _LEADING_MARKDOWN_RE = re.compile(r"^(?:[-*•]\s+|\d+[.)]\s+|#{1,6}\s+)")
 
 # Keep negation terms OUT of stopwords so polarity differences are never erased.
@@ -265,13 +270,15 @@ def _verify_claim_against_chunk(
     if not norm_claim or not norm_chunk:
         return "not_checked", "unavailable", "Empty claim or source passage.", 0.0
 
-    # 1. Exact verbatim quote containment (sound proof of textual fidelity if no leading negation clips it)
+    # 1. Exact full-sentence/line match (never accept partial substrings that may drop negation or conditions)
     if len(norm_claim) >= 8 and len(norm_claim.split()) >= 2:
-        match_pos = norm_chunk.find(norm_claim)
-        if match_pos >= 0:
-            prefix = norm_chunk[max(0, match_pos - 24) : match_pos]
-            if not _PRECEDING_NEGATION_RE.search(prefix):
-                return "verified", "exact_quote", "Exact quote matched in source passage.", 1.0
+        source_units = {
+            _normalize_for_exact(s)
+            for s in _SENTENCE_SPLIT_RE.split(chunk_text)
+            if s.strip()
+        }
+        if norm_claim in source_units:
+            return "verified", "exact_quote", "Exact sentence matched in source passage.", 1.0
 
     ranked_sents = _best_supporting_sentences(clean_claim, chunk_text)
     best_sent = ranked_sents[0] if ranked_sents else chunk_text
@@ -311,6 +318,20 @@ def _verify_claim_against_chunk(
                 f"Claim figure(s) {', '.join(missing_nums)} conflict with source figure(s) {', '.join(sorted(sent_nums))}.",
                 0.0,
             )
+
+    # 3b. Deterministic dropped-condition guard (NLI models frequently over-score truncated conditional rules)
+    cond_match = _CONDITION_RE.search(best_sent)
+    if cond_match and not _CONDITION_RE.search(clean_claim):
+        cond_tail = best_sent[cond_match.end() :]
+        cond_toks = _content_tokens(cond_tail)
+        if non_num_overlap >= 0.50 and len(non_num_claim & non_num_sent) >= 2 and cond_toks:
+            if len(claim_toks & cond_toks) / max(len(cond_toks), 1) < 0.35:
+                return (
+                    "unsupported",
+                    "condition_guard",
+                    f"Claim omits qualifying condition ('{cond_match.group(1)}') from the source passage.",
+                    0.0,
+                )
 
     # 4. Real NLI entailment check (if custom checker provided or local NLI model is cached)
     checker = nli_checker if nli_checker is not None else nli_verifier.check

@@ -296,6 +296,15 @@ export const DocumentViewerModal: React.FC = () => {
                 </span>
               </div>
 
+              {Boolean(doc?.metadata_record?.extra_meta?.ocr_warning) && (
+                <div
+                  role="alert"
+                  className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-300"
+                >
+                  {String(doc?.metadata_record?.extra_meta?.ocr_warning)} Scanned text could not be extracted automatically.
+                </div>
+              )}
+
               <div className="space-y-3">
                 {filteredChunks.map((chunk) => {
                   const isTarget = chunk.id === viewerTarget.chunkId;

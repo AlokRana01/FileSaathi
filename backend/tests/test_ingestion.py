@@ -131,3 +131,21 @@ def test_all_chunking_strategies_preserve_metadata(tmp_path: Path) -> None:
         assert len(chunks) >= 1
         assert all(c.page_number == 1 for c in chunks)
         assert all(c.section_heading for c in chunks)
+
+
+def test_pdf_ocr_merge_preserves_short_native_text(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Issue M: When a PDF page has <40 chars of native text and OCR succeeds, do not discard the native text."""
+    from app.services.ingestion import extractors as ext_mod
+
+    pdf = fitz.open()
+    p = pdf.new_page()
+    p.insert_text((72, 72), "Header Ref: INV-42")
+    pdf_path = tmp_path / "partial_scan.pdf"
+    pdf.save(str(pdf_path))
+    pdf.close()
+
+    monkeypatch.setattr(ext_mod, "ocr_pil_image", lambda img: ("Total due is $500.00.", True))
+    doc = extract_document(pdf_path, "pdf")
+    assert doc.ocr_used is True
+    assert "INV-42" in doc.full_text
+    assert "$500.00" in doc.full_text

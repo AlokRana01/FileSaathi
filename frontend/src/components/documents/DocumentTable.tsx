@@ -46,13 +46,22 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
   const openViewer = useAppStore((s) => s.openViewer);
   const setSelectedDocumentIds = useAppStore((s) => s.setSelectedDocumentIds);
 
-  const renderStatus = (status: string) => {
-    const info = STATUS_DISPLAY[status] ?? { label: status, tone: "neutral" as const, icon: null };
+  const renderStatus = (doc: DocumentItem) => {
+    const info = STATUS_DISPLAY[doc.status] ?? { label: doc.status, tone: "neutral" as const, icon: null };
+    const ocrWarning = String(doc.metadata_record?.extra_meta?.ocr_warning || "");
     return (
-      <Badge tone={info.tone}>
-        {info.icon}
-        {info.label}
-      </Badge>
+      <div className="flex flex-col items-start gap-1">
+        <Badge tone={info.tone}>
+          {info.icon}
+          {info.label}
+        </Badge>
+        {ocrWarning && (
+          <Badge tone="warning" title={ocrWarning}>
+            <AlertTriangle className="h-3 w-3" />
+            OCR unavailable
+          </Badge>
+        )}
+      </div>
     );
   };
 
@@ -155,7 +164,7 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
               >
                 {doc.filename}
               </button>
-              <div className="shrink-0">{renderStatus(doc.status)}</div>
+              <div className="shrink-0">{renderStatus(doc)}</div>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs text-[#94A3B8]">
               <Badge tone="neutral">{doc.file_type.toUpperCase()}</Badge>
@@ -237,7 +246,7 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
                   {!compact && (
                     <td className="hidden xl:table-cell px-3 py-3 whitespace-nowrap text-[#94A3B8]">{doc.page_count}</td>
                   )}
-                  <td className="px-3 py-3 whitespace-nowrap">{renderStatus(doc.status)}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{renderStatus(doc)}</td>
                   {!compact && (
                     <td className="hidden xl:table-cell px-3 py-3 whitespace-nowrap text-[#94A3B8]">{doc.chunk_count}</td>
                   )}

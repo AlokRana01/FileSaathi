@@ -203,8 +203,8 @@ def _extract_pdf(file_path: Path) -> ExtractedDocument:
                                     is_table=True,
                                 )
                             )
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning(f"PDF table extraction failed on {file_path.name} page {idx}: {exc}")
 
             # OCR fallback for scanned / image-only pages with pixel area cap
             if len(page_text) < 40:
@@ -222,7 +222,10 @@ def _extract_pdf(file_path: Path) -> ExtractedDocument:
                 ocr_text, ok = ocr_pil_image(img)
                 if ok and ocr_text:
                     result.ocr_used = True
-                    page_text = ocr_text
+                    if page_text and page_text.lower() not in ocr_text.lower():
+                        page_text = f"{page_text}\n\n{ocr_text}"
+                    else:
+                        page_text = ocr_text
                 elif not page_text:
                     page_text = f"[Scanned Page {idx}: OCR unavailable — install Tesseract OCR to extract scanned image text.]"
                     result.extra_meta["ocr_warning"] = "Tesseract OCR not installed on host."

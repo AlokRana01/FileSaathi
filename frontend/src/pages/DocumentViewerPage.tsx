@@ -316,15 +316,25 @@ export const DocumentViewerPage: React.FC = () => {
                 {error instanceof Error ? error.message : "Could not load document preview."}
               </div>
             ) : activeDoc && contentData ? (
-              <DocumentBrowserPreview
-                document={activeDoc}
-                chunks={contentData.chunks}
-                previewUrl={contentData.preview_url}
-                searchTerm={searchTerm}
-                activePage={activePage}
-                zoom={zoom}
-                viewMode={viewMode}
-              />
+              <div className="space-y-4">
+                {Boolean(activeDoc.metadata_record?.extra_meta?.ocr_warning) && (
+                  <div
+                    role="alert"
+                    className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-300"
+                  >
+                    {String(activeDoc.metadata_record?.extra_meta?.ocr_warning)} Scanned pages/images may be missing searchable text until Tesseract OCR is installed.
+                  </div>
+                )}
+                <DocumentBrowserPreview
+                  document={activeDoc}
+                  chunks={contentData.chunks}
+                  previewUrl={contentData.preview_url}
+                  searchTerm={searchTerm}
+                  activePage={activePage}
+                  zoom={zoom}
+                  viewMode={viewMode}
+                />
+              </div>
             ) : null}
           </div>
         </Card>

@@ -313,6 +313,22 @@ def test_query_processor_followup_and_standalone() -> None:
     assert standalone_rw == "List all supported document formats in KNOWVIA"
     assert len(standalone_vars) >= 1
 
+    # Issue I: Short standalone question on a new topic must NOT pull previous turn context
+    topic_change_rw, topic_change_vars = resolve_conversational_query(
+        "What is the lunch menu?",
+        recent_messages=[("user", "Tell me about Qdrant vector database encryption settings.")],
+    )
+    assert "qdrant" not in topic_change_rw.lower()
+    assert "encryption" not in topic_change_rw.lower()
+    assert topic_change_vars[0] == "What is the lunch menu?"
+
+    # Explicit follow-up fragment without pronouns SHOULD still resolve context
+    frag_rw, _ = resolve_conversational_query(
+        "And for Europe?",
+        recent_messages=[("user", "What was Q4 revenue in North America?")],
+    )
+    assert "revenue" in frag_rw.lower()
+
 
 def test_build_rag_context_deduplicates_and_enforces_budget() -> None:
     chunks = [

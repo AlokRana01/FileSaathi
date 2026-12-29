@@ -1,4 +1,4 @@
-"""KNOWVIA backup, restore, index rebuild, and job recovery CLI."""
+"""FileSaathi backup, restore, index rebuild, and job recovery CLI."""
 from __future__ import annotations
 
 import argparse
@@ -21,7 +21,7 @@ from app.services.maintenance.backup_restore import (  # noqa: E402
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="KNOWVIA Operations & Recovery CLI")
+    parser = argparse.ArgumentParser(description="FileSaathi Operations & Recovery CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     bk = sub.add_parser("backup", help="Create checksum-verified workspace backup")

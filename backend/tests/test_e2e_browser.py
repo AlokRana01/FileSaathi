@@ -63,7 +63,7 @@ def _launch_chromium(p):
 
 @pytest.fixture(scope="module")
 def live_fullstack() -> Generator[str, None, None]:
-    tmp_dir = Path(tempfile.mkdtemp(prefix="knowvia_e2e_"))
+    tmp_dir = Path(tempfile.mkdtemp(prefix="filesaathi_e2e_"))
     api_port = _free_port()
     ui_port = _free_port()
 

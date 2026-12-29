@@ -23,7 +23,7 @@ def test_anonymous_requests_rejected_and_health_is_minimal(anon_client: TestClie
     # Public health stays minimal without leaking stack internals
     h = anon_client.get("/api/health")
     assert h.status_code == 200
-    assert h.json() == {"status": "ok", "app": "KNOWVIA"}
+    assert h.json() == {"status": "ok", "app": "FileSaathi"}
 
     protected_gets = [
         "/api/health/details",

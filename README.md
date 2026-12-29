@@ -1,10 +1,10 @@
-# KNOWVIA — Ask. Explore. Understand.
+# FileSaathi — Ask. Explore. Understand.
 
-**KNOWVIA** is a private, full-stack **AI Document Intelligence, RAG (Retrieval-Augmented Generation) Workspace, and Study Platform**. Upload your PDFs, Word documents, spreadsheets, slides, notes, or images, ask questions in plain English, and get answers backed by **clickable, verified `[C#]` source citations** pointing to the exact file, page, slide, sheet, or row.
+**FileSaathi** is a private, full-stack **AI Document Intelligence, RAG (Retrieval-Augmented Generation) Workspace, and Study Platform**. Upload your PDFs, Word documents, spreadsheets, slides, notes, or images, ask questions in plain English, and get answers backed by **clickable, verified `[C#]` source citations** pointing to the exact file, page, slide, sheet, or row.
 
 ---
 
-## What You Can Do With KNOWVIA
+## What You Can Do With FileSaathi
 
 - **Upload Almost Any File (`18+` Formats):**
   - **Documents:** PDF (including scanned PDFs with Tesseract OCR), Word (`.docx`/`.doc`), OpenDocument (`.odt`), EPUB (`.epub`), RTF (`.rtf`), Markdown (`.md`), Plain Text (`.txt`)
@@ -46,8 +46,8 @@
 ### Step 1: Clone the Repository & Configure Environment
 
 ```bash
-git clone https://github.com/AlokRana01/KNOWVIA-Ask.-Explore.-Understand..git
-cd KNOWVIA
+git clone https://github.com/AlokRana01/FileSaathi.git
+cd FileSaathi
 ```
 
 Create your local `.env` file from `.env.example`:
@@ -61,7 +61,7 @@ Create your local `.env` file from `.env.example`:
   cp .env.example .env
   ```
 
-*(Optional)* Open `.env` and add an API key such as `GROQ_API_KEY`, `GEMINI_API_KEY`, or `OPENAI_API_KEY` for conversational LLM answers. Without a key, KNOWVIA safely runs in grounded extractive mode.
+*(Optional)* Open `.env` and add an API key such as `GROQ_API_KEY`, `GEMINI_API_KEY`, or `OPENAI_API_KEY` for conversational LLM answers. Without a key, FileSaathi safely runs in grounded extractive mode.
 
 ---
 
@@ -199,4 +199,4 @@ cd backend
 
 ## Feedback, Suggestions & Contributing
 
-If you have any suggestions, feature ideas, bug reports, or want to help improve **KNOWVIA**, feel free to open an **Issue** or submit a **Pull Request** on GitHub. Feedback, ideas, and contributions from the community are always welcome!
+If you have any suggestions, feature ideas, bug reports, or want to help improve **FileSaathi**, feel free to open an **Issue** or submit a **Pull Request** on GitHub. Feedback, ideas, and contributions from the community are always welcome!

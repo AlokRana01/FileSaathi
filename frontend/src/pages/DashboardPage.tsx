@@ -153,7 +153,7 @@ export const DashboardPage: React.FC = () => {
                   <Sparkles className="h-4 w-4" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-semibold text-[#F8FAFC]">Welcome to KNOWVIA — How it works</h2>
+                  <h2 className="text-sm font-semibold text-[#F8FAFC]">Welcome to FileSaathi — How it works</h2>
                   <p className="text-xs text-[#94A3B8]">Get reliable, source-checked answers from your own files in 3 simple steps.</p>
                 </div>
               </div>

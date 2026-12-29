@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, LogOut, SlidersHorizontal } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { FileSaathiLogoHorizontal } from "@/components/brand/FileSaathiBrandMarks";
 import { useAppStore } from "@/store/useAppStore";
 import {
   getActiveNavKey,
@@ -282,13 +283,13 @@ export const FloatingNavbar: React.FC = () => {
         transition={{ duration: 0.22, ease: EASE_OUT }}
         className="pointer-events-auto relative flex items-center gap-1 rounded-full border border-slate-700/70 bg-[#10141F]/90 px-3 py-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.5)] backdrop-blur-md"
       >
-        {/* Brand Wordmark */}
+        {/* Brand Logo */}
         <Link
           to="/"
-          aria-label="KNOWVIA Home"
-          className="floating-nav-item inline-flex min-h-[44px] shrink-0 items-center rounded-full px-3.5 text-[15px] font-extrabold tracking-[0.04em] text-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#818CF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#10141F]"
+          aria-label="FileSaathi Home"
+          className="floating-nav-item inline-flex min-h-[44px] shrink-0 items-center rounded-full px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#818CF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#10141F]"
         >
-          KNOWVIA
+          <FileSaathiLogoHorizontal variant="dark" height={26} />
         </Link>
 
         {/* Primary Links */}

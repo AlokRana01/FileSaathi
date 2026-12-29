@@ -4,7 +4,7 @@ import os from "node:os";
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const outFile = path.join(os.tmpdir(), `knowvia-fe-test-${Date.now()}.mjs`);
+const outFile = path.join(os.tmpdir(), `filesaathi-fe-test-${Date.now()}.mjs`);
 try {
   await build({
     entryPoints: [path.resolve("tests/frontend.test.ts")],

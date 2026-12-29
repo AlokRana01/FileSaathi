@@ -63,7 +63,7 @@ async def lifespan(app: FastAPI):
         threading.Thread(
             target=dispatch_recovered_jobs,
             args=(list(recovery["recovered_jobs"]),),
-            name="knowvia-job-recovery",
+            name="filesaathi-job-recovery",
             daemon=True,
         ).start()
 
@@ -73,7 +73,7 @@ async def lifespan(app: FastAPI):
             reranker_service.rerank("warmup query", [{"id": "0", "text": "warmup", "rrf_score": 1.0}])
 
     logger.info(
-        f"KNOWVIA backend initialized (env={settings.APP_ENV}, db={active_db_backend}, qdrant={settings.QDRANT_MODE})"
+        f"FileSaathi backend initialized (env={settings.APP_ENV}, db={active_db_backend}, qdrant={settings.QDRANT_MODE})"
     )
     yield
     await llm_provider.aclose()

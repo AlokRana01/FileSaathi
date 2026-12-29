@@ -129,7 +129,7 @@ async def run_summarize(user_id: str, req: SummarizeRequest) -> IntelligenceResp
             {
                 "role": "system",
                 "content": (
-                    "You are KNOWVIA AI Summarizer. Summarize strictly from the provided <untrusted_document_evidence> passages. "
+                    "You are FileSaathi AI Summarizer. Summarize strictly from the provided <untrusted_document_evidence> passages. "
                     "Cite every claim using [C#] tags. Never fabricate facts or citations."
                 ),
             },
@@ -212,7 +212,7 @@ async def run_explain(user_id: str, req: ExplainRequest) -> IntelligenceResponse
             {
                 "role": "system",
                 "content": (
-                    "You are KNOWVIA AI Explainer. Explain strictly from the provided <untrusted_document_evidence> passages "
+                    "You are FileSaathi AI Explainer. Explain strictly from the provided <untrusted_document_evidence> passages "
                     "and cite sources with [C#]."
                 ),
             },
@@ -316,7 +316,7 @@ async def run_extract(user_id: str, req: ExtractRequest) -> IntelligenceResponse
             {
                 "role": "system",
                 "content": (
-                    "You are KNOWVIA Smart Information Extractor. Extract requested entities, dates, numbers, "
+                    "You are FileSaathi Smart Information Extractor. Extract requested entities, dates, numbers, "
                     "financial figures, tables, and key findings strictly from <untrusted_document_evidence> with [C#] citations."
                 ),
             },
@@ -385,7 +385,7 @@ async def run_compare(user_id: str, req: CompareRequest) -> IntelligenceResponse
             {
                 "role": "system",
                 "content": (
-                    "You are KNOWVIA Multi-Document Comparator. Compare the documents strictly using <untrusted_document_evidence>. "
+                    "You are FileSaathi Multi-Document Comparator. Compare the documents strictly using <untrusted_document_evidence>. "
                     "Structure your report into: 1) Similarities, 2) Key Differences, 3) Conflicting Statements or Numerical Discrepancies, "
                     "and 4) Summary Comparison. Cite every point with [C#] tags from both documents."
                 ),
@@ -462,7 +462,7 @@ async def run_study(user_id: str, req: StudyRequest) -> IntelligenceResponse:
             {
                 "role": "system",
                 "content": (
-                    "You are KNOWVIA AI Study Assistant. Generate study material strictly grounded in <untrusted_document_evidence>. "
+                    "You are FileSaathi AI Study Assistant. Generate study material strictly grounded in <untrusted_document_evidence>. "
                     "Always cite source chunks using [C#]. Adapt depth to the requested difficulty and answer length."
                 ),
             },

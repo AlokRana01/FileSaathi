@@ -22,7 +22,7 @@ from app.services.rag.vector_store import vector_store
 
 
 def run_evaluation(force_fallback: bool = False) -> Dict[str, Any]:
-    tmp = Path(tempfile.mkdtemp(prefix="knowvia_eval_"))
+    tmp = Path(tempfile.mkdtemp(prefix="filesaathi_eval_"))
     orig_data = settings.DATA_DIR
     orig_fallback = settings.EMBEDDING_FALLBACK_HASH
     orig_bm25_path = bm25_store._index_path

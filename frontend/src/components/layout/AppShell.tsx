@@ -5,7 +5,7 @@ import { Menu } from "lucide-react";
 import { FloatingNavbar } from "./FloatingNavbar";
 import { Sidebar } from "./Sidebar";
 import { DocumentViewerModal } from "@/components/documents/DocumentViewerModal";
-import { KnowviaLogoHorizontal } from "@/components/brand/KnowviaBrandMarks";
+import { FileSaathiLogoHorizontal } from "@/components/brand/FileSaathiBrandMarks";
 import { useAppStore } from "@/store/useAppStore";
 import Aurora from "@/components/reactbits/Aurora";
 import DotGrid from "@/components/reactbits/DotGrid";
@@ -102,7 +102,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
         {/* Mobile & Tablet top header (< 1024px) */}
         <header className="relative z-10 flex shrink-0 items-center justify-between border-b border-slate-800/80 bg-[#141821]/95 px-4 py-3 backdrop-blur-sm lg:hidden">
-          <KnowviaLogoHorizontal variant="dark" height={24} />
+          <FileSaathiLogoHorizontal variant="dark" height={24} />
           <button
             type="button"
             onClick={() => setMobileNavOpen(true)}

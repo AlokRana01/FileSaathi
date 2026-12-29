@@ -17,7 +17,7 @@ import {
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/store/useAppStore";
-import { KnowviaLogoHorizontal } from "@/components/brand/KnowviaBrandMarks";
+import { FileSaathiLogoHorizontal } from "@/components/brand/FileSaathiBrandMarks";
 
 const NAV_GROUPS = [
   {
@@ -80,7 +80,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate, mobile = false }) 
     >
       <div className="flex items-center justify-between border-b border-slate-800/80 px-5 py-4">
         <div className="min-w-0">
-          <KnowviaLogoHorizontal variant="dark" height={28} />
+          <FileSaathiLogoHorizontal variant="dark" height={28} />
           <div className="mt-1 pl-0.5 text-[11px] font-medium tracking-wide text-[#A5B4FC]/85">
             Ask. Explore. Understand.
           </div>

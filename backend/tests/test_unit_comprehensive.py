@@ -336,10 +336,10 @@ def test_query_processor_followup_and_standalone() -> None:
     assert len(variants) <= 3
 
     standalone_rw, standalone_vars = resolve_conversational_query(
-        "List all supported document formats in KNOWVIA",
+        "List all supported document formats in FileSaathi",
         recent_messages=None,
     )
-    assert standalone_rw == "List all supported document formats in KNOWVIA"
+    assert standalone_rw == "List all supported document formats in FileSaathi"
     assert len(standalone_vars) >= 1
 
     # Issue I: Short standalone question on a new topic must NOT pull previous turn context
@@ -527,7 +527,7 @@ def test_citation_verifier_conflicts_modes_and_prompt_builder() -> None:
     # 1 system + 6 history + 1 user = 8
     assert len(msgs) == 8
     assert "General Context" in msgs[0]["content"]
-    assert "KNOWVIA" in msgs[0]["content"]
+    assert "FileSaathi" in msgs[0]["content"]
     assert "DocuMind" not in msgs[0]["content"]
 
 

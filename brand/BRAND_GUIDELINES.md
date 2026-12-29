@@ -1,6 +1,6 @@
-# KNOWVIA | Official Brand Identity Guidelines
+# FileSaathi | Official Brand Identity Guidelines
 
-**Brand Name:** KNOWVIA  
+**Brand Name:** FileSaathi  
 **Category:** AI-Powered Document Intelligence Platform  
 **Tagline:** Ask. Explore. Understand.  
 **Brand Personality:** Intelligent · Trustworthy · Minimal · Innovative · Approachable · Professional
@@ -9,42 +9,46 @@
 
 ## 1. Approved Logo Direction
 
-**Custom `K` Lettermark + `KNOWVIA` Wordmark**
+**Stacked Isometric Layers + Insight Spark Mark & Two-Tone `FileSaathi` Wordmark**
 
-### 1.1 The `K` Lettermark
-Constructed on an explicit **`64 × 64` mathematical architectural grid** with `4`-unit negative-space channels and uniform parallel stroke geometry:
+### 1.1 The Mark
+Constructed on an explicit **`64 × 64` geometric grid**:
 
-- **Vertical Pillar (Knowledge & Grounded Evidence):** Solid structural spine on the left (`x: 11–22, y: 8–56`) anchored with an inward geometric chevron notch (`22, 25.5 → 16.5, 32 → 22, 38.5`), forming a directional aperture inside the core of the letter.
-- **Ascending Wing (Intelligence & Exploration):** Uniform parallel diagonal stroke (`#6366F1` Electric Indigo) rising from the central prism (`41, 8 → 53.5, 8 → 37.5, 30 → 25, 30`), communicating upward clarity and retrieval velocity.
-- **Lower Leg (Synthesis & Understanding):** Mirror-balanced grounded diagonal (`25, 34 → 37.5, 34 → 53.5, 56 → 41, 56`) anchored on the same `4`-unit horizontal split so both diagonals never blur together at small pixel sizes (`16 × 16px`).
+- **Three Stacked Document Layers:** Clean isometric planes stepping from deep teal (bottom) through balanced teal (middle) to bright mint aqua (top), representing organized multi-format files and grounded retrieval context.
+- **Insight Spark:** A crisp 4-point amber-gold star (`#FBBF24`) floating above the upper-right corner of the top layer, symbolizing verified AI insight and clarity.
+- **Small-Size Variant (`favicon`):** Uses wider negative-space gaps between layers and a slightly bolder spark so the icon stays legible down to `16 × 16 px`.
 
-### 1.2 The `KNOWVIA` Wordmark
-- **Exact Spelling:** `KNOWVIA` (always uppercase in primary brand lockups).
-- **Primary Typeface:** **Space Grotesk** (Bold `700` for wordmark; Medium `500` & SemiBold `600` for UI/marketing headings).
-- **Alternative Typeface:** **Geist** (`600`/`700` for dense SaaS product interfaces where Space Grotesk is unavailable).
-- **Custom Typographic Refinements:** Tightened `W–V` (`-38u`), `I–A` (`-18u`), `V–I` (`-14u`), `O–W` (`-12u`), and `K–N` (`-10u`) kerning pairs with balanced `+42u` base tracking, optically baseline-aligned and cap-height paired (`40u` wordmark vs `42u` visual `K` mark height). All `.svg` deliverables convert `KNOWVIA` into pure outline `<path>` vectors.
+### 1.2 The `FileSaathi` Wordmark
+- **Exact Spelling:** `FileSaathi` (CamelCase — never split with a space, never all-caps in primary lockups).
+- **Primary Typeface:** **Space Grotesk** (`Bold 700` for wordmark; `Medium 500` & `SemiBold 600` for headings).
+- **Color Split:**
+  - **Dark surfaces:** `File` in `#F8FAFC` + `Saathi` in `#5EEAD4`.
+  - **Light surfaces:** `File` in `#0F172A` + `Saathi` in `#0D9488` (WCAG AA contrast).
+  - **Monochrome:** Pure White (`#FFFFFF`) or Pure Black (`#000000`) with stepped layer opacities (`100% / 72% / 48%`).
 
 ---
 
 ## 2. Official Color Palette
 
-Use a flat-color system. Avoid heavy gradients, drop shadows, or ornamental textures on the logo mark.
-
 | Color Name | Hex | RGB | Purpose |
 |---|---|---|---|
-| **Deep Navy** | `#101827` | `16, 24, 39` | Primary brand color, dark backgrounds, light-mode wordmark & spine |
-| **Electric Indigo** | `#6366F1` | `99, 102, 241` | Brand accent, ascending `K` stroke, primary interactive actions |
-| **Soft Indigo** | `#A5B4FC` | `165, 180, 252` | Secondary accent, dark-mode taglines, highlights & badges |
-| **Pure White** | `#FFFFFF` | `255, 255, 255` | Light logo on dark surfaces, pure white monochrome logo |
-| **Off White** | `#F8FAFC` | `248, 250, 252` | Light background surface, marketing canvas |
+| **Midnight Base** | `#0D131F` | `13, 19, 31` | App icon tile, dark cards, favicon background |
+| **Deep Void** | `#0B0D12` | `11, 13, 18` | App canvas background |
+| **Mint Aqua** | `#5EEAD4` | `94, 234, 212` | Top document layer, `Saathi` wordmark on dark |
+| **Teal Core** | `#14B8A6` | `20, 184, 166` | Middle document layer |
+| **Deep Teal** | `#0F766E` | `15, 118, 110` | Bottom document layer |
+| **Insight Gold** | `#FBBF24` | `251, 191, 36` | 4-point spark accent (dark mode) |
+| **Amber Contrast** | `#D97706` | `217, 119, 6` | 4-point spark accent (light mode) |
+| **Off White** | `#F8FAFC` | `248, 250, 252` | `File` wordmark on dark, light card surface |
+| **Slate Ink** | `#0F172A` | `15, 23, 42` | `File` wordmark on light |
 
 ---
 
 ## 3. Clearspace, Proportions & Minimum Sizes
 
-- **Clearspace:** Maintain unobstructed padding equal to at least **`1×` pillar width (`11/48` of mark height)** on all four sides around the standalone mark or full lockup.
+- **Clearspace:** Keep clear padding of at least `25%` of the mark width on all sides.
 - **Minimum Sizes:**
-  - **Standalone `K` Mark / Favicon:** `16 × 16 px` (`brand/favicon/favicon.svg` & `favicon-16x16.png` use integer `4`-unit grid alignment for pixel-crisp rendering).
+  - **Standalone Mark / Favicon:** `16 × 16 px` (`brand/favicon/favicon.svg` & `favicon-16x16.png`).
   - **Horizontal Lockup:** `112 px` width digital (`24 mm` print).
   - **Stacked Lockup:** `72 px` width digital (`18 mm` print).
 
@@ -53,15 +57,14 @@ Use a flat-color system. Avoid heavy gradients, drop shadows, or ornamental text
 ## 4. Usage Guidelines
 
 ### Do
-- Pair the `#101827` logo with `#F8FAFC` or `#FFFFFF` light backgrounds.
-- Pair the `#FFFFFF` + `#6366F1` logo with `#101827` or darker slate backgrounds.
-- Use Pure White (`knowvia-logo-mono-white`) or Pure Black (`knowvia-logo-mono-black`) monochrome logos for watermarking, embossing, single-color print, or partner strips.
+- Pair the dark lockup (`#F8FAFC` + `#5EEAD4` + `#FBBF24`) with `#0B0D12`, `#0D131F`, or `#10141F` backgrounds.
+- Pair the light lockup (`#0F172A` + `#0D9488` + `#D97706`) with `#F8FAFC` or `#FFFFFF`.
+- Use monochrome variants (`filesaathi-logo-mono-white`, `filesaathi-logo-mono-black`) for single-color print or watermarks.
 
 ### Don't
-- Do not add drop shadows, glows, bevels, or multi-stop gradients to the logo.
-- Do not stretch, rotate, skew, or rearrange the `K` symbol relative to `KNOWVIA`.
-- Do not substitute generic system fonts (`Arial`, `Inter`, `Roboto`) for the `KNOWVIA` wordmark.
-- Do not place Electric Indigo `#6366F1` on medium-blue or low-contrast backgrounds.
+- Do not include tagline captions inside the navbar/icon lockup.
+- Do not stretch, rotate, or recolor individual layers arbitrarily.
+- Do not place `#5EEAD4` text on white or light-gray backgrounds (use `#0D9488`).
 
 ---
 
@@ -69,8 +72,8 @@ Use a flat-color system. Avoid heavy gradients, drop shadows, or ornamental text
 
 | Directory | Contents |
 |---|---|
-| `brand/svg/` | Clean pure-vector `.svg` files (0 raster embeds): horizontal (light, dark, dark card, light card), stacked (light, dark), standalone `K` mark (light, dark), monochrome white & black (full lockup + mark), square app icon, favicon, social icon |
-| `brand/png/` | Transparent `@2x` & high-res PNG exports (`2400px` wide horizontal, `1600px` wide stacked, `512×512` & `1024×1024` marks & rounded square app icon) |
+| `brand/svg/` | Pure-vector `.svg` files: horizontal (light, dark, dark card, light card), stacked (light, dark), standalone mark (light, dark), monochrome white & black (full lockup + mark), app icon, favicon, social icon |
+| `brand/png/` | Transparent `@2x` & high-res PNG exports (`filesaathi-*.png`) |
 | `brand/favicon/` | `favicon.svg`, `favicon.ico` (embedded `16/32/48`), `favicon-16x16.png`, `favicon-32x32.png`, `favicon-48x48.png`, `apple-touch-icon-180x180.png`, `android-chrome-512x512.png` |
-| `brand/social/` | `knowvia-github-avatar-512.png`, `knowvia-social-profile-1024.png`, `knowvia-social-banner.svg`, `knowvia-og-banner-1200x630.png` |
+| `brand/social/` | `filesaathi-github-avatar-512.png`, `filesaathi-social-profile-1024.png`, `filesaathi-social-banner.svg`, `filesaathi-og-banner-1200x630.png` |
 | `brand/fonts/` | `SpaceGrotesk-Medium.ttf`, `SpaceGrotesk-SemiBold.ttf`, `SpaceGrotesk-Bold.ttf` |

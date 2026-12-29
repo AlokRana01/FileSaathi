@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { api, setUnauthorizedHandler } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
@@ -20,6 +20,30 @@ const StudyAssistantPage = lazy(() =>
 );
 const AnalyticsPage = lazy(() => import("@/pages/AnalyticsPage").then((m) => ({ default: m.AnalyticsPage })));
 const SettingsPage = lazy(() => import("@/pages/SettingsPage").then((m) => ({ default: m.SettingsPage })));
+
+const ROUTE_TITLES: Record<string, string> = {
+  "/": "Home",
+  "/documents": "My Documents",
+  "/viewer": "Document Viewer",
+  "/chat": "Ask AI",
+  "/summarizer": "Summarize & Explain",
+  "/compare": "Compare Files",
+  "/study": "Study Helper",
+  "/analytics": "Document Insights",
+  "/settings": "Settings",
+};
+
+function RouteTitleUpdater() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const baseKey = pathname.startsWith("/viewer/") ? "/viewer" : pathname;
+    const label = ROUTE_TITLES[baseKey];
+    document.title = label
+      ? `${label} — FileSaathi`
+      : "FileSaathi — AI-Powered Document Intelligence Platform";
+  }, [pathname]);
+  return null;
+}
 
 function PageLoader() {
   return (
@@ -71,10 +95,16 @@ function AppContent() {
     };
   }, [setAuthChecked, setUser]);
 
+  useEffect(() => {
+    if (authChecked && !user) {
+      document.title = "Sign In — FileSaathi";
+    }
+  }, [authChecked, user]);
+
   if (!authChecked) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#0B0D12] text-sm text-[#94A3B8]">
-        Initializing KNOWVIA workspace...
+        Initializing FileSaathi workspace...
       </div>
     );
   }
@@ -89,6 +119,7 @@ function AppContent() {
 
   return (
     <BrowserRouter>
+      <RouteTitleUpdater />
       <AppShell>
         <ErrorBoundary>
           <Suspense fallback={<PageLoader />}>

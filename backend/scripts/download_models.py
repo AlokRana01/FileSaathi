@@ -1,4 +1,4 @@
-"""Explicit offline cache download utility for KNOWVIA neural models."""
+"""Explicit offline cache download utility for FileSaathi neural models."""
 from __future__ import annotations
 
 import os

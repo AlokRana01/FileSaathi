@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Lock, Mail, ShieldCheck, User as UserIcon } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
-import { KnowviaLogoHorizontal } from "@/components/brand/KnowviaBrandMarks";
+import { FileSaathiLogoHorizontal } from "@/components/brand/FileSaathiBrandMarks";
 import { Button, Card, Input } from "@/components/ui/primitives";
 
 export const AuthPage: React.FC = () => {
@@ -57,7 +57,7 @@ export const AuthPage: React.FC = () => {
     <div className="flex min-h-screen items-center justify-center bg-[#0B0D12] px-4 py-10 text-[#F8FAFC]">
       <div className="w-full max-w-md space-y-6">
         <div className="flex flex-col items-center text-center space-y-2">
-          <KnowviaLogoHorizontal variant="dark" height={34} />
+          <FileSaathiLogoHorizontal variant="dark" height={34} />
           <p className="text-xs font-medium tracking-wide text-[#A5B4FC]">
             Ask. Explore. Understand.
           </p>

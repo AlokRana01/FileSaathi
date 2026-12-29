@@ -1,4 +1,4 @@
-# KNOWVIA — API Documentation
+# FileSaathi — API Documentation
 
 Base URL: `/api` (e.g. `http://127.0.0.1:8000/api`)
 
@@ -14,7 +14,7 @@ All routes except `GET /api/health` and `POST /api/auth/{register,login,refresh,
 - `GET /api/auth/me` — Returns current authenticated user profile.
 
 ## Health & Operations (`/api/health`)
-- `GET /api/health` — Minimal unauthenticated liveness check (`{"status": "ok", "app": "KNOWVIA"}`).
+- `GET /api/health` — Minimal unauthenticated liveness check (`{"status": "ok", "app": "FileSaathi"}`).
 - `GET /api/health/details` *(authenticated)* — Database backend, Qdrant mode, vector manifest, model fallback state, OCR status, and active LLM provider/model.
 - `POST /api/health/maintenance/backup` *(admin only)* — Creates a checksum-verified workspace ZIP backup.
 - `POST /api/health/maintenance/rebuild-indexes` *(admin only)* — Reconstructs Qdrant and BM25 indexes from persisted SQL document chunks.

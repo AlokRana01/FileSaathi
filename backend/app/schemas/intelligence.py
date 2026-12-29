@@ -52,7 +52,7 @@ class IntelligenceResponse(BaseModel):
 
 
 class ExportRequest(BaseModel):
-    title: str = Field(default="KNOWVIA Export", min_length=1, max_length=255)
+    title: str = Field(default="FileSaathi Export", min_length=1, max_length=255)
     export_type: Literal["summary", "notes", "answer", "content", "tables", "comparison", "extract", "explain"] = "summary"
     format: str = Field(default="pdf", min_length=1, max_length=16)
     content: str = Field(default="", max_length=500_000)

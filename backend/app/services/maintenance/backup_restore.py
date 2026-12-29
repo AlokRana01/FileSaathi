@@ -43,7 +43,7 @@ def create_backup(backup_dir: Optional[Path] = None, label: str = "manual") -> D
     zip_path = out_dir / f"knowvia_backup_{ts}_{safe_label}.zip"
     tmp_zip = out_dir / f".{zip_path.name}.tmp"
 
-    stage_dir = Path(tempfile.mkdtemp(prefix="knowvia_bk_stage_"))
+    stage_dir = Path(tempfile.mkdtemp(prefix="filesaathi_bk_stage_"))
     try:
         checksums: Dict[str, str] = {}
 
@@ -172,7 +172,7 @@ def restore_backup(backup_path: Path, target_data_dir: Optional[Path] = None) ->
             vector_store._client = None
         engine.dispose()
 
-    stage_dir = Path(tempfile.mkdtemp(prefix="knowvia_restore_"))
+    stage_dir = Path(tempfile.mkdtemp(prefix="filesaathi_restore_"))
     try:
         with zipfile.ZipFile(backup_path, "r") as zf:
             zf.extractall(stage_dir)

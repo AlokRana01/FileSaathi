@@ -29,7 +29,7 @@ def clean_rate_limit() -> None:
 
 def _make_epub_bytes() -> bytes:
     book = epub.EpubBook()
-    book.set_identifier("knowvia-eval-epub")
+    book.set_identifier("filesaathi-eval-epub")
     book.set_title("Distributed Storage Guide")
     book.add_author("QA Lab")
     c1 = epub.EpubHtml(title="Consensus", file_name="chap_01.xhtml", lang="en")

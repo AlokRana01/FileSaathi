@@ -1,8 +1,8 @@
-# DocuMind AI — System Architecture
+# FileSaathi — System Architecture
 
 ## 1. Architectural Overview
 
-DocuMind AI is a local-first, production-grade Retrieval-Augmented Generation (RAG) Document Intelligence platform designed without containerization (no Docker). It separates concerns across a React/TypeScript SPA, a FastAPI REST + SSE streaming backend, PostgreSQL relational persistence, Qdrant vector storage, a BM25 lexical index, and modular ingestion/retrieval/verification pipelines.
+FileSaathi is a local-first, production-grade Retrieval-Augmented Generation (RAG) Document Intelligence platform designed without containerization (no Docker). It separates concerns across a React/TypeScript SPA, a FastAPI REST + SSE streaming backend, PostgreSQL relational persistence, Qdrant vector storage, a BM25 lexical index, and modular ingestion/retrieval/verification pipelines.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────┐

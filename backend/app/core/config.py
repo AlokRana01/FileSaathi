@@ -16,7 +16,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    APP_NAME: str = "KNOWVIA"
+    APP_NAME: str = "FileSaathi"
     APP_ENV: str = "development"  # development | test | production
     DEBUG: bool = False
     API_HOST: str = "127.0.0.1"

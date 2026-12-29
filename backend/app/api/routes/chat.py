@@ -212,7 +212,7 @@ def _prepare_rag_turn_sync(conversation_id: str, user_id: str, req: AskRequest) 
         recent_pairs = [(m.role, m.content) for m in conv.messages[-6:] if m.id != user_msg.id]
         pref = db.query(UserSetting).filter(UserSetting.user_id == user_id).first()
         top_k = req.top_k or (pref.retrieval_top_k if pref else 6)
-        threshold = pref.similarity_threshold if pref else 0.10
+        threshold = pref.similarity_threshold if pref else 0.15
         alpha = pref.hybrid_alpha if pref else 0.6
         rerank_on = pref.reranker_enabled if pref else True
         pref_prov = pref.llm_provider if pref else None

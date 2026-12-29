@@ -28,7 +28,7 @@ class HybridRetriever:
         document_ids: Optional[List[str]] = None,
         recent_messages: Optional[List[Tuple[str, str]]] = None,
         top_k: int = 6,
-        similarity_threshold: float = 0.10,
+        similarity_threshold: float = 0.15,
         hybrid_alpha: float = 0.6,
         reranker_enabled: bool = True,
     ) -> RetrievalResult:
@@ -68,15 +68,24 @@ class HybridRetriever:
                 entry["rrf_score"] = float(entry.get("rrf_score", 0.0)) + q_weight * (1.0 - hybrid_alpha) * (1.0 / (rrf_k + rank))
 
         candidates = list(merged.values())
-        # Filter by similarity threshold only if candidate has neither meaningful semantic nor bm25 signal
+        # Calibrated neural BGE cosine threshold separates off-topic (<=0.578) from answerable (>=0.607).
+        neural_mode = not embedding_service.is_fallback and embedding_service._model is not None
+        effective_sem_threshold = max(similarity_threshold, 0.59) if neural_mode and similarity_threshold <= 0.15 else similarity_threshold
+        effective_bm25_threshold = max(0.15, similarity_threshold)
+
         filtered = [
             c
             for c in candidates
-            if float(c.get("semantic_score", 0.0)) >= similarity_threshold
-            or float(c.get("bm25_score", 0.0)) >= max(0.15, similarity_threshold)
+            if float(c.get("semantic_score", 0.0)) >= effective_sem_threshold
+            or float(c.get("bm25_score", 0.0)) >= effective_bm25_threshold
         ]
-        if not filtered and candidates:
-            filtered = candidates
+        if not filtered:
+            return RetrievalResult(
+                rewritten_query=rewritten,
+                queries_used=query_variants,
+                chunks=[],
+                context_text="",
+            )
 
         filtered.sort(key=lambda x: float(x.get("rrf_score", 0.0)), reverse=True)
         reranked = reranker_service.rerank(
@@ -84,6 +93,21 @@ class HybridRetriever:
             candidates=filtered[: max(top_k * 2, 12)],
             enabled=reranker_enabled,
         )
+        # Drop weak BM25-only incidental hits when the neural CrossEncoder strongly rejects every chunk
+        if (
+            reranker_enabled
+            and not reranker_service.is_fallback
+            and reranker_service._model is not None
+            and reranked
+            and max(float(c.get("rerank_score", 0.0)) for c in reranked) < 0.005
+            and max(float(c.get("semantic_score", 0.0)) for c in reranked) < 0.59
+        ):
+            return RetrievalResult(
+                rewritten_query=rewritten,
+                queries_used=query_variants,
+                chunks=[],
+                context_text="",
+            )
         top_chunks = reranked[:top_k]
         context_text, tagged_chunks = build_rag_context(top_chunks)
         return RetrievalResult(

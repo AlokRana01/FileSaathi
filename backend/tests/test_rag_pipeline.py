@@ -60,3 +60,35 @@ def test_prompt_injection_neutralization() -> None:
     safe = neutralize_prompt_injection(malicious)
     assert "[FILTERED_UNTRUSTED_DIRECTIVE]" in safe
     assert "</untrusted_document_evidence>" not in safe
+
+
+def test_retriever_returns_empty_when_nothing_passes_threshold() -> None:
+    """Issue B: When no candidate passes the similarity/BM25 threshold, return empty (never all candidates)."""
+    doc_id = "11111111-1111-1111-1111-111111119999"
+    chunks = [
+        {
+            "id": "22222222-2222-2222-2222-222222229901",
+            "chunk_index": 0,
+            "text": "Office cafeteria serves lunch between 12:00 and 14:00 daily.",
+            "page_number": 1,
+            "section_heading": "Facilities",
+            "char_start": 0,
+            "char_end": 60,
+        }
+    ]
+    vecs = embedding_service.embed_texts([c["text"] for c in chunks])
+    vector_store.upsert_chunks(doc_id, "Facilities.pdf", "pdf", chunks, vecs)
+    bm25_store.upsert_document_chunks(doc_id, "Facilities.pdf", "pdf", chunks)
+    try:
+        # Strict threshold with completely unrelated query must yield 0 chunks ("not found")
+        res = hybrid_retriever.retrieve(
+            query="What is the orbital velocity of Neptune?",
+            document_ids=[doc_id],
+            top_k=3,
+            similarity_threshold=0.95,
+        )
+        assert res.chunks == []
+        assert res.context_text == ""
+    finally:
+        vector_store.delete_document(doc_id)
+        bm25_store.delete_document(doc_id)

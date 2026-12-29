@@ -200,3 +200,20 @@ def test_no_default_user_id_in_routes_or_intelligence_service() -> None:
     for folder in (app_root / "api" / "routes", app_root / "services" / "intelligence"):
         for py in folder.glob("*.py"):
             assert "DEFAULT_USER_ID" not in py.read_text(encoding="utf-8"), f"Found DEFAULT_USER_ID in {py}"
+
+
+def test_cookie_logout_requires_csrf_token() -> None:
+    """Issue K: Cookie-authenticated POST /api/auth/logout must enforce CSRF protection."""
+    auth_rate_limiter._hits.clear()
+    rate_limiter._hits.clear()
+    with TestClient(app) as c:
+        _register(c, "logout_csrf@example.com", "StrongPass99", "Logout Tester")
+        assert "knowvia_refresh_token" in c.cookies
+        bad = c.post("/api/auth/logout?logout_all=true")
+        assert bad.status_code == 403
+        assert "CSRF" in bad.json()["detail"]
+
+        csrf = c.cookies.get("knowvia_csrf")
+        ok = c.post("/api/auth/logout?logout_all=true", headers={"X-CSRF-Token": csrf})
+        assert ok.status_code == 200
+        assert ok.json()["logged_out"] is True

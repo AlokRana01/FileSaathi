@@ -132,6 +132,8 @@ def logout(
     db: Session = Depends(get_db),
 ) -> dict:
     raw_token = body.refresh_token if body and body.refresh_token else request.cookies.get(COOKIE_REFRESH)
+    used_cookie = not (body and body.refresh_token) and bool(request.cookies.get(COOKIE_REFRESH))
+    verify_csrf_if_cookie_auth(request, used_cookie=used_cookie)
     if raw_token:
         sess = db.query(RefreshSession).filter(RefreshSession.token_hash == hash_token(raw_token)).first()
         if sess:

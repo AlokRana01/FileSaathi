@@ -72,6 +72,7 @@ def live_fullstack() -> Generator[str, None, None]:
     backend_env["DATABASE_URL"] = f"sqlite:///{(tmp_dir / 'e2e.db').as_posix()}"
     backend_env["EMBEDDING_FALLBACK_HASH"] = "true"
     backend_env["HF_HUB_OFFLINE"] = "1"
+    backend_env["MODEL_PRELOAD_ON_STARTUP"] = "true"
     backend_env["LLM_PROVIDER"] = "extractive"
     backend_env["GROQ_API_KEY"] = ""
     backend_env["NVIDIA_API_KEY"] = ""
@@ -115,7 +116,7 @@ def live_fullstack() -> Generator[str, None, None]:
     )
 
     try:
-        _wait_http_ok(f"http://127.0.0.1:{api_port}/api/health", timeout=60.0, log_path=backend_log)
+        _wait_http_ok(f"http://127.0.0.1:{api_port}/api/health", timeout=120.0, log_path=backend_log)
         _wait_http_ok(f"http://127.0.0.1:{ui_port}/", timeout=60.0, log_path=frontend_log)
         yield f"http://127.0.0.1:{ui_port}", backend_log
     finally:

@@ -54,6 +54,7 @@ class EmbeddingService:
             if self._init_attempted:
                 return
             try:
+                logger.info(f"Loading neural embedding model '{settings.EMBEDDING_MODEL}'...")
                 from sentence_transformers import SentenceTransformer
 
                 try:

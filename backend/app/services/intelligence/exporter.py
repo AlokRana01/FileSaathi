@@ -12,7 +12,7 @@ from openpyxl import Workbook
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.security import sanitize_filename
+from app.core.security import ensure_within_directory, sanitize_filename
 from app.db.models import ExportHistory
 from app.schemas.intelligence import ExportRequest
 
@@ -38,10 +38,10 @@ def generate_export_file(db: Session, req: ExportRequest, *, user_id: str) -> Ex
     if fmt not in {"pdf", "docx", "md", "txt", "csv", "xlsx"}:
         raise ValueError(f"Unsupported export format: {fmt}")
 
-    safe_title = sanitize_filename(req.title).replace(" ", "_") or "documind_export"
+    safe_title = sanitize_filename(req.title).replace(" ", "_") or "knowvia_export"
     file_id = str(uuid.uuid4())[:8]
-    out_path = settings.exports_dir / f"{safe_title}_{file_id}.{fmt}"
-    tmp_path = out_path.with_suffix(out_path.suffix + ".tmp")
+    out_path = ensure_within_directory(settings.exports_dir, settings.exports_dir / f"{safe_title}_{file_id}.{fmt}")
+    tmp_path = ensure_within_directory(settings.exports_dir, out_path.with_suffix(out_path.suffix + ".tmp"))
 
     citations_block = ""
     if req.citations:

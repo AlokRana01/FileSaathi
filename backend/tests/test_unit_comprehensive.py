@@ -523,6 +523,8 @@ def test_citation_verifier_conflicts_modes_and_prompt_builder() -> None:
     # 1 system + 6 history + 1 user = 8
     assert len(msgs) == 8
     assert "General Context" in msgs[0]["content"]
+    assert "KNOWVIA" in msgs[0]["content"]
+    assert "DocuMind" not in msgs[0]["content"]
 
 
 def test_embedding_hash_fallback_is_opt_in_by_default(monkeypatch: pytest.MonkeyPatch) -> None:

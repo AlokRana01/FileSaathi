@@ -43,5 +43,15 @@ export function runAll(): { passed: number; total: number } {
     assert.equal(res.events[0].data, "raw-text");
   });
 
+  test("parseSseEventsFromBuffer parses reset events emitted on stream retry", () => {
+    const res = parseSseEventsFromBuffer(
+      'event: token\ndata: {"token":"partial "}\n\nevent: reset\ndata: {"reason":"stream_retry"}\n\nevent: token\ndata: {"token":"clean"}\n\n'
+    );
+    assert.deepEqual(
+      res.events.map((e) => e.event),
+      ["token", "reset", "token"]
+    );
+  });
+
   return { passed, total };
 }

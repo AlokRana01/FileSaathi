@@ -363,7 +363,7 @@ def _extract_odt(file_path: Path) -> ExtractedDocument:
     odt = load_odt(str(file_path))
     result = ExtractedDocument(page_count=1)
     current_heading = "Document"
-    lines: List[str] = []
+    buffer: List[str] = []
 
     def _node_text(node: Any) -> str:
         parts: List[str] = []
@@ -373,43 +373,61 @@ def _extract_odt(file_path: Path) -> ExtractedDocument:
             parts.append(_node_text(child))
         return "".join(parts).strip()
 
-    for elem in odt.topnode.childNodes:
-        pass
-    for heading in odt.getElementsByType(odf_text.H):
-        t = _node_text(heading)
-        if t:
-            current_heading = t
-            lines.append(f"## {t}")
-    for para in odt.getElementsByType(odf_text.P):
-        t = _node_text(para)
-        if t:
-            lines.append(t)
-    for tbl in odt.getElementsByType(odf_table.Table):
-        result.table_count += 1
-        rows = []
-        for row in tbl.getElementsByType(odf_table.TableRow):
-            cells = [_node_text(cell) for cell in row.getElementsByType(odf_table.TableCell)]
-            if any(cells):
-                rows.append(cells)
-        if rows:
-            result.extracted_tables.append({"headers": rows[0], "rows": rows[:30]})
+    def _flush() -> None:
+        nonlocal buffer
+        if buffer:
             result.segments.append(
                 ExtractedSegment(
-                    text="\n".join(" | ".join(r) for r in rows),
+                    text="\n\n".join(buffer),
                     page_number=1,
                     section_heading=current_heading,
-                    is_table=True,
                 )
             )
-    if lines:
-        result.segments.insert(
-            0,
-            ExtractedSegment(
-                text="\n\n".join(lines),
-                page_number=1,
-                section_heading=current_heading,
-            ),
-        )
+            buffer = []
+
+    def _qname_local(node: Any) -> str:
+        qn = getattr(node, "qname", None)
+        if isinstance(qn, tuple) and len(qn) == 2:
+            return str(qn[1]).lower()
+        return ""
+
+    def _walk(parent: Any) -> None:
+        nonlocal current_heading
+        for elem in getattr(parent, "childNodes", []):
+            local = _qname_local(elem)
+            if local == "h":
+                t = _node_text(elem)
+                if t:
+                    _flush()
+                    current_heading = t
+                    buffer.append(f"## {t}")
+            elif local == "p":
+                t = _node_text(elem)
+                if t:
+                    buffer.append(t)
+            elif local == "table":
+                _flush()
+                result.table_count += 1
+                rows = []
+                for row in elem.getElementsByType(odf_table.TableRow):
+                    cells = [_node_text(cell) for cell in row.getElementsByType(odf_table.TableCell)]
+                    if any(cells):
+                        rows.append(cells)
+                if rows:
+                    result.extracted_tables.append({"headers": rows[0], "rows": rows[:30]})
+                    result.segments.append(
+                        ExtractedSegment(
+                            text="\n".join(" | ".join(r) for r in rows),
+                            page_number=1,
+                            section_heading=current_heading,
+                            is_table=True,
+                        )
+                    )
+            elif local in {"list", "list-item", "section"}:
+                _walk(elem)
+
+    _walk(odt.text)
+    _flush()
     return result
 
 

@@ -300,6 +300,27 @@ def test_extract_document_additional_formats_and_edge_cases(tmp_path: Path) -> N
         extract_document(txt_path, "bin")
 
 
+def test_extract_odt_preserves_heading_and_paragraph_order(tmp_path: Path) -> None:
+    """Issue L: Multi-section ODT must preserve document order and associate each heading with its own paragraphs."""
+    from odf.opendocument import OpenDocumentText
+    from odf.text import H as OdfH, P as OdfP
+
+    odt = OpenDocumentText()
+    odt.text.addElement(OdfH(outlinelevel=1, text="Alpha Section"))
+    odt.text.addElement(OdfP(text="Alpha body paragraph."))
+    odt.text.addElement(OdfH(outlinelevel=1, text="Beta Section"))
+    odt.text.addElement(OdfP(text="Beta body paragraph."))
+    odt_path = tmp_path / "ordered.odt"
+    odt.save(str(odt_path))
+
+    extracted = extract_document(odt_path, "odt")
+    full = extracted.full_text
+    assert full.index("Alpha Section") < full.index("Alpha body paragraph.") < full.index("Beta Section") < full.index("Beta body paragraph.")
+    seg_headings = {s.section_heading: s.text for s in extracted.segments}
+    assert "Alpha body paragraph." in seg_headings.get("Alpha Section", "")
+    assert "Beta body paragraph." in seg_headings.get("Beta Section", "")
+
+
 # ---------------------------------------------------------------------------
 # RAG Components & Citation Verifier Unit Tests
 # ---------------------------------------------------------------------------

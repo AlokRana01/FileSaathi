@@ -234,13 +234,16 @@ def process_document_pipeline(document_id: str, job_id: str) -> None:
                             vector_store.upsert_chunks(doc.id, doc.filename, doc.file_type, old_dicts, old_vecs)
                             bm25_store.upsert_document_chunks(doc.id, doc.filename, doc.file_type, old_dicts)
                             doc.status = "indexed"
-                        except Exception:
+                        except Exception as rb_exc:
+                            logger.exception(f"Rollback failed for document {doc.id}: {rb_exc}")
                             doc.status = "failed"
+                            doc.error_message = f"{str(exc)[:600]} | Rollback failed: {str(rb_exc)[:350]}"
                     else:
                         doc.status = "failed"
                 else:
                     doc.status = "failed"
-                doc.error_message = str(exc)[:1000]
+                if not doc.error_message:
+                    doc.error_message = str(exc)[:1000]
             job = db.get(ProcessingJob, job_id)
             if job:
                 job.status = "failed"

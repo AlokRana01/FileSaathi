@@ -221,3 +221,24 @@ def test_startup_recovery_dispatches_recovered_jobs(client: TestClient) -> None:
         assert d_after.status == "indexed"
 
     assert client.delete(f"/api/documents/{doc_id}").status_code == 200
+
+
+def test_concurrent_reindex_rejected_while_processing(client: TestClient) -> None:
+    """Issue N: Reindexing a document already in 'processing' status must return 409 Conflict."""
+    up = client.post(
+        "/api/documents/upload",
+        files=[("files", ("busy_doc.md", b"# Busy\nContent.", "text/markdown"))],
+        data={"sync": "true"},
+    )
+    assert up.status_code == 200
+    doc_id = up.json()["uploaded"][0]["document"]["id"]
+    with SessionLocal() as db:
+        doc = db.get(Document, doc_id)
+        doc.status = "processing"
+        db.commit()
+
+    res = client.post(f"/api/documents/{doc_id}/reindex", json={})
+    assert res.status_code == 409
+    assert "already" in res.json()["detail"].lower()
+
+    assert client.delete(f"/api/documents/{doc_id}").status_code == 200

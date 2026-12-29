@@ -353,6 +353,11 @@ async def reindex_document(
     db: Session = Depends(get_db),
 ) -> DocumentOut:
     doc = _get_owned_doc(db, document_id, current_user.id)
+    if doc.status in {"pending", "processing"}:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Document is already being processed. Please wait until it finishes before reindexing.",
+        )
     next_size = req.chunk_size or doc.chunk_size
     next_overlap = req.chunk_overlap if req.chunk_overlap is not None else doc.chunk_overlap
     if next_overlap >= next_size:

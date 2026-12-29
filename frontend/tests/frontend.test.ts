@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { parseSseEventsFromBuffer, resolveApiUrl } from "../src/lib/api";
+import { getActiveNavKey, getUserInitials, isToolsRoute } from "../src/components/layout/navConfig";
 
 export function runAll(): { passed: number; total: number } {
   let passed = 0;
@@ -51,6 +52,28 @@ export function runAll(): { passed: number; total: number } {
       res.events.map((e) => e.event),
       ["token", "reset", "token"]
     );
+  });
+
+  test("navbar active route matching marks Tools active on sub-routes and excludes /viewer", () => {
+    assert.equal(getActiveNavKey("/"), "home");
+    assert.equal(getActiveNavKey("/documents"), "documents");
+    assert.equal(getActiveNavKey("/chat"), "chat");
+    assert.equal(getActiveNavKey("/summarizer"), "tools");
+    assert.equal(getActiveNavKey("/compare"), "tools");
+    assert.equal(getActiveNavKey("/study"), "tools");
+    assert.equal(isToolsRoute("/summarizer"), true);
+    assert.equal(isToolsRoute("/documents"), false);
+    assert.equal(getActiveNavKey("/analytics"), "insights");
+    assert.equal(getActiveNavKey("/settings"), "settings");
+    assert.equal(getActiveNavKey("/viewer/doc-123"), null);
+  });
+
+  test("getUserInitials computes two-letter avatar initials cleanly", () => {
+    assert.equal(getUserInitials("Alice E2E", "alice@example.com"), "AE");
+    assert.equal(getUserInitials("Your Name", "yn@example.com"), "YN");
+    assert.equal(getUserInitials("Alok", "alok@example.com"), "AL");
+    assert.equal(getUserInitials("", "bob@example.com"), "BO");
+    assert.equal(getUserInitials("", ""), "U");
   });
 
   return { passed, total };

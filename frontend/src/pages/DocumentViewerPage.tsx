@@ -116,7 +116,7 @@ export const DocumentViewerPage: React.FC = () => {
         }
       />
 
-      <div className="relative grid min-h-[calc(100vh-11rem)] grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="relative grid min-h-[calc(100vh-11rem)] lg:min-h-[calc(100vh-16rem)] grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Document Switcher Sidebar (Desktop persistent, Mobile drawer) */}
         <Card
           className={`${

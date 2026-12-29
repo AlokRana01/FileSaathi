@@ -250,7 +250,7 @@ export const ChatPage: React.FC = () => {
   const displayMessages = [...messages, ...optimisticMessages];
 
   return (
-    <div className="relative grid h-[calc(100dvh-6rem)] lg:h-[calc(100vh-3rem)] grid-cols-1 gap-4 lg:grid-cols-12">
+    <div className="relative grid h-[calc(100dvh-6rem)] lg:h-[calc(100vh-8.25rem)] grid-cols-1 gap-4 lg:grid-cols-12">
       {/* Conversations & Document Scope Sidebar (always visible on lg, modal drawer on < lg) */}
       <Card
         className={`${

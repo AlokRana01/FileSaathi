@@ -223,9 +223,14 @@ def test_e2e_full_application_workflows(live_fullstack: tuple[str, Path], tmp_pa
                 timeout=60000,
             )
 
-            # 2. My Documents: upload TXT, DOCX, XLSX, reject .exe, search, cancel delete, confirm delete
+            # 2. Documents: upload TXT, DOCX, XLSX, reject .exe, search, cancel delete, confirm delete
             print("[E2E] Step 2: Multi-format Documents", flush=True)
-            page.get_by_role("link", name="My Documents").click()
+            # Verify floating navbar has no /viewer link and no hard-coded "Source-Checked" label
+            desktop_nav = page.get_by_role("navigation", name="Primary navigation")
+            assert desktop_nav.locator("a[href='/viewer']").count() == 0
+            assert page.get_by_text("Source-Checked", exact=True).count() == 0
+
+            desktop_nav.get_by_role("link", name="Documents").click()
             page.wait_for_url("**/documents")
             page.get_by_role("heading", name="My Documents").wait_for(timeout=10000)
 
@@ -258,18 +263,17 @@ def test_e2e_full_application_workflows(live_fullstack: tuple[str, Path], tmp_pa
             page.get_by_text("Document removed permanently.").wait_for(timeout=10000)
             search_box.fill("")
 
-            # 3. Document Viewer
+            # 3. Document Viewer (route kept without navbar link; opened from document row)
             print("[E2E] Step 3: Viewer", flush=True)
-            page.get_by_role("link", name="Document Viewer").click()
+            page.locator("table").get_by_role("button", name="View Company_Workplace_Guide.md").first.click()
             page.wait_for_url("**/viewer**")
-            page.locator("main").get_by_role("button", name="Company_Workplace_Guide.md").first.click()
             page.get_by_role("button", name="Readable Text").click()
             page.get_by_placeholder("Find in document...").fill("encryption")
             page.get_by_text("full-disk encryption").first.wait_for(timeout=10000)
 
             # 4. AI Chat: stream answer, modal ARIA + Esc, insufficient evidence, rename, delete
             print("[E2E] Step 4: Chat", flush=True)
-            page.get_by_role("link", name="Ask AI").click()
+            desktop_nav.get_by_role("link", name="Ask AI").click()
             page.wait_for_url("**/chat")
             page.get_by_role("button", name="New").click()
 
@@ -297,11 +301,13 @@ def test_e2e_full_application_workflows(live_fullstack: tuple[str, Path], tmp_pa
             page.get_by_text("E2E Renamed Chat").first.wait_for(timeout=10000)
             page.get_by_role("button", name="Delete conversation").first.click(force=True)
 
-            # 5. Summarize, Explain & Extract
+            # 5. Summarize, Explain & Extract (via Tools dropdown)
             print("[E2E] Step 5: Summarizer", flush=True)
-            page.get_by_role("link", name="Summarize & Explain").click()
+            desktop_nav.get_by_role("button", name="Tools").click()
+            page.get_by_role("menuitem", name="Summarize & Explain").click()
             page.wait_for_url("**/summarizer")
             page.get_by_role("heading", name="Summarize, Explain & Extract").wait_for(timeout=15000)
+            assert desktop_nav.get_by_role("button", name="Tools").get_attribute("data-active") == "true"
             page.get_by_role("button", name="Company_Workplace_Guide.md", exact=True).click()
             page.get_by_role("button", name="Generate Summary").click()
             page.get_by_role("heading", name="Executive Summary").wait_for(timeout=15000)
@@ -314,11 +320,13 @@ def test_e2e_full_application_workflows(live_fullstack: tuple[str, Path], tmp_pa
             page.get_by_role("button", name="Extract Entities, Dates, Numbers & Tables").click()
             page.get_by_role("heading", name="Extracted Information").wait_for(timeout=15000)
 
-            # 6. Compare Files
+            # 6. Compare Files (via Tools dropdown)
             print("[E2E] Step 6: Compare", flush=True)
-            page.get_by_role("link", name="Compare Files").click()
+            desktop_nav.get_by_role("button", name="Tools").click()
+            page.get_by_role("menuitem", name="Compare Files").click()
             page.wait_for_url("**/compare")
             page.get_by_role("heading", name="Compare Files").wait_for(timeout=15000)
+            assert desktop_nav.get_by_role("button", name="Tools").get_attribute("data-active") == "true"
             page.locator("label", has_text="Company_Workplace_Guide.md").click()
             page.locator("label", has_text="Quarterly_Sales_Sample.csv").click()
             page.get_by_placeholder("Optional comparison focus").fill("policy and revenue")
@@ -327,9 +335,11 @@ def test_e2e_full_application_workflows(live_fullstack: tuple[str, Path], tmp_pa
 
             # 7. Study Helper + 1024x768 overlap & select padding verification (UX-04)
             print("[E2E] Step 7: Study + 1024x768 UX-04 check", flush=True)
-            page.get_by_role("link", name="Study Helper").click()
+            desktop_nav.get_by_role("button", name="Tools").click()
+            page.get_by_role("menuitem", name="Study Helper").click()
             page.wait_for_url("**/study")
             page.get_by_role("heading", name="Study Helper").wait_for(timeout=15000)
+            assert desktop_nav.get_by_role("button", name="Tools").get_attribute("data-active") == "true"
             page.set_viewport_size({"width": 1024, "height": 768})
             overlap_err = page.evaluate("""() => {
               const mode = document.getElementById('study-mode');
@@ -359,14 +369,14 @@ def test_e2e_full_application_workflows(live_fullstack: tuple[str, Path], tmp_pa
 
             # 8. Analytics
             print("[E2E] Step 8: Analytics", flush=True)
-            page.get_by_role("link", name="Document Insights").click()
+            desktop_nav.get_by_role("link", name="Insights").click()
             page.wait_for_url("**/analytics")
             page.get_by_role("heading", name="Document Insights").wait_for(timeout=15000)
             page.get_by_text("Frequently Occurring Keywords").wait_for(timeout=15000)
 
             # 9. Settings: client-side validation + persistence across reload
             print("[E2E] Step 9: Settings", flush=True)
-            page.get_by_role("link", name="Settings").click()
+            desktop_nav.get_by_role("link", name="Settings").click()
             page.wait_for_url("**/settings")
             page.get_by_role("heading", name="Settings & Connections").wait_for(timeout=15000)
 
@@ -418,7 +428,8 @@ def test_e2e_full_application_workflows(live_fullstack: tuple[str, Path], tmp_pa
             # 11. Sign out -> Register User B -> Verify multi-user data isolation in UI
             print("[E2E] Step 11: Logout & User B Isolation", flush=True)
             page.set_viewport_size({"width": 1440, "height": 900})
-            page.get_by_role("button", name="Sign out").first.click()
+            desktop_nav.get_by_role("button", name="Account menu").click()
+            page.get_by_role("menuitem", name="Sign out").click()
             page.get_by_role("button", name="Create Account").wait_for(timeout=10000)
             page.get_by_role("button", name="Create Account").click()
             page.get_by_label("Full Name").fill("Bob Isolated")
@@ -427,7 +438,7 @@ def test_e2e_full_application_workflows(live_fullstack: tuple[str, Path], tmp_pa
             page.locator("form button[type='submit']").click()
 
             page.get_by_text("Your Document Workspace").wait_for(timeout=15000)
-            page.get_by_role("link", name="My Documents").click()
+            desktop_nav.get_by_role("link", name="Documents").click()
             page.wait_for_url("**/documents")
             page.get_by_text("No documents here yet.").wait_for(timeout=10000)
         except Exception:

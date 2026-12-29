@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { MotionConfig } from "motion/react";
 import { Menu } from "lucide-react";
+import { FloatingNavbar } from "./FloatingNavbar";
 import { Sidebar } from "./Sidebar";
 import { DocumentViewerModal } from "@/components/documents/DocumentViewerModal";
 import { KnowviaLogoHorizontal } from "@/components/brand/KnowviaBrandMarks";
@@ -25,6 +27,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   }, []);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="relative flex h-screen w-full overflow-hidden bg-[#0B0D12] text-[#F8FAFC]">
       <a
         href="#main-content"
@@ -33,7 +36,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         Skip to content
       </a>
       <TargetCursor
-        targetSelector="a, button:not(:disabled), [role='button'], [role='switch'], select, .cursor-target"
+        targetSelector="a, button:not(:disabled), [role='button'], [role='menuitem'], [role='switch'], select, .cursor-target"
         spinDuration={2.2}
         hoverDuration={0.18}
         parallaxOn={true}
@@ -46,10 +49,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         dotSize={4}
         blendMode="difference"
       />
-      {/* Desktop & Laptop persistent sidebar (>= 1024px) */}
-      <div className="relative z-10 hidden lg:flex">
-        <Sidebar />
-      </div>
+      {/* Desktop & Laptop floating pill navbar (>= 1024px) */}
+      <FloatingNavbar />
 
       {/* Mobile & Tablet slide-over navigation drawer (< 1024px) */}
       {mobileNavOpen && (
@@ -115,7 +116,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         <main
           id="main-content"
           tabIndex={-1}
-          className={`relative z-10 flex-1 overflow-y-auto overflow-x-hidden focus:outline-none ${
+          className={`relative z-10 flex-1 overflow-y-auto overflow-x-hidden focus:outline-none lg:pt-[84px] ${
             isViewerRoute ? "bg-[#0B0D12]" : ""
           }`}
         >
@@ -139,5 +140,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </div>
       )}
     </div>
+    </MotionConfig>
   );
 };

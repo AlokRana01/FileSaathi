@@ -17,7 +17,6 @@ import {
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/store/useAppStore";
-import ShinyText from "@/components/reactbits/ShinyText";
 import { KnowviaLogoHorizontal } from "@/components/brand/KnowviaBrandMarks";
 
 const NAV_GROUPS = [
@@ -132,7 +131,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate, mobile = false }) 
         ))}
       </nav>
 
-      <div className="border-t border-slate-800/80 p-4 space-y-3 text-xs text-[#94A3B8]">
+      <div className="border-t border-slate-800/80 p-4 text-xs text-[#94A3B8]">
         {user && (
           <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#0B0D12] px-3 py-2">
             <div className="min-w-0">
@@ -144,25 +143,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate, mobile = false }) 
               onClick={() => void handleLogout()}
               aria-label="Sign out"
               title="Sign out"
-              className="shrink-0 rounded-md p-1.5 text-[#94A3B8] hover:bg-[#1B2230] hover:text-red-300 transition-colors"
+              className="shrink-0 rounded-md p-2 text-[#94A3B8] hover:bg-[#1B2230] hover:text-red-300 transition-colors"
             >
               <LogOut className="h-3.5 w-3.5" />
             </button>
           </div>
         )}
-        <div className="flex items-center justify-between">
-          <span>Answer Quality</span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
-            <ShinyText
-              text="Source-Checked"
-              color="#22C55E"
-              shineColor="#A7F3D0"
-              speed={3}
-              className="text-xs font-medium"
-            />
-          </span>
-        </div>
       </div>
     </aside>
   );

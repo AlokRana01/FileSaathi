@@ -53,7 +53,7 @@ class Settings(BaseSettings):
 
     # Embeddings & Reranker
     EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"
-    EMBEDDING_FALLBACK_HASH: bool = True
+    EMBEDDING_FALLBACK_HASH: bool = False
     MODEL_ALLOW_REMOTE_DOWNLOAD: bool = False
     MODEL_PRELOAD_ON_STARTUP: bool = False
     RERANKER_ENABLED: bool = True

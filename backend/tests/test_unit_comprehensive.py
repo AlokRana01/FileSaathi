@@ -478,3 +478,21 @@ def test_citation_verifier_conflicts_modes_and_prompt_builder() -> None:
     # 1 system + 6 history + 1 user = 8
     assert len(msgs) == 8
     assert "General Context" in msgs[0]["content"]
+
+
+def test_embedding_hash_fallback_is_opt_in_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.core.config import Settings, settings
+
+    monkeypatch.delenv("EMBEDDING_FALLBACK_HASH", raising=False)
+    fresh = Settings(_env_file=None)
+    assert fresh.EMBEDDING_FALLBACK_HASH is False
+
+    # With fallback disabled, model load failure must raise a clear, actionable RuntimeError
+    monkeypatch.setattr(settings, "EMBEDDING_FALLBACK_HASH", False)
+    monkeypatch.setattr(settings, "MODEL_ALLOW_REMOTE_DOWNLOAD", False)
+    monkeypatch.setattr(settings, "EMBEDDING_MODEL", "nonexistent/missing-model-xyz")
+    svc = EmbeddingService()
+    with pytest.raises(RuntimeError, match=r"EMBEDDING_FALLBACK_HASH=true"):
+        svc.embed_query("test query")
+    assert svc.is_fallback is False
+

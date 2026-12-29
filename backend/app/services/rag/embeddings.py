@@ -71,25 +71,28 @@ class EmbeddingService:
                 self._dim = int((dim_fn() if dim_fn else None) or 384)
                 self._using_fallback = False
                 self._active_model_name = settings.EMBEDDING_MODEL
+                self._init_attempted = True
                 logger.info(f"Loaded neural embedding model '{settings.EMBEDDING_MODEL}' (dim={self._dim}).")
             except Exception as exc:
                 if not settings.EMBEDDING_FALLBACK_HASH or settings.is_production:
-                    logger.error(
-                        f"Failed to load SentenceTransformer '{settings.EMBEDDING_MODEL}': {exc}. "
-                        "Fallback disabled or production mode active."
+                    msg = (
+                        f"Failed to load neural embedding model '{settings.EMBEDDING_MODEL}': {exc}. "
+                        "Hash-embedding fallback is disabled by default. "
+                        "Run `python scripts/download_models.py` to cache the model locally, "
+                        "set MODEL_ALLOW_REMOTE_DOWNLOAD=true, or explicitly opt in with EMBEDDING_FALLBACK_HASH=true."
                     )
-                    raise
+                    logger.error(msg)
+                    raise RuntimeError(msg) from exc
                 self._model = None
                 self._dim = 384
                 self._using_fallback = True
                 self._active_model_name = "hash-fallback-384"
+                self._init_attempted = True
                 logger.warning(
                     f"Could not load SentenceTransformer '{settings.EMBEDDING_MODEL}' ({exc}); "
-                    "using deterministic 384-dim feature-hash embedding fallback. "
+                    "using deterministic 384-dim feature-hash embedding fallback (EMBEDDING_FALLBACK_HASH=true). "
                     "Run `python scripts/download_models.py` to cache models offline."
                 )
-            finally:
-                self._init_attempted = True
 
     def embed_texts(self, texts: List[str], batch_size: int = 32) -> List[List[float]]:
         if not texts:

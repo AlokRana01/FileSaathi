@@ -29,7 +29,7 @@ from app.services.rag.embeddings import embedding_service
 from app.services.rag.reranker import reranker_service
 
 _REQ_ID_RE = re.compile(r"^[A-Za-z0-9._\-]{1,64}$")
-_FRONTEND_DIST_DIR = ROOT_DIR.parent / "frontend" / "dist"
+_FRONTEND_DIST_DIR = ROOT_DIR / "frontend" / "dist"
 
 
 def _validate_production_config() -> None:

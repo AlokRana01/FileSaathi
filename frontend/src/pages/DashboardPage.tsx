@@ -54,6 +54,9 @@ export const DashboardPage: React.FC = () => {
       showToast("Refreshing document sections now.", "info");
       invalidateDocumentQueries(qc);
     },
+    onError: (err) => {
+      showToast(err instanceof Error ? err.message : "Could not refresh document.", "error");
+    },
   });
 
   const deleteMut = useMutation({
@@ -61,6 +64,9 @@ export const DashboardPage: React.FC = () => {
     onSuccess: () => {
       showToast("Document removed cleanly.", "success");
       invalidateDocumentQueries(qc);
+    },
+    onError: (err) => {
+      showToast(err instanceof Error ? err.message : "Could not remove document.", "error");
     },
   });
 

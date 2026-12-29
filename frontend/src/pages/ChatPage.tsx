@@ -101,6 +101,9 @@ export const ChatPage: React.FC = () => {
       setActiveConversationId(conv.id);
       setMobilePanelOpen(false);
     },
+    onError: (err) => {
+      showToast(err instanceof Error ? err.message : "Could not create conversation.", "error");
+    },
   });
 
   const deleteConvMut = useMutation({
@@ -109,13 +112,23 @@ export const ChatPage: React.FC = () => {
       await qc.cancelQueries({ queryKey: ["messages", id] });
       await qc.cancelQueries({ queryKey: ["suggestions", id] });
       await qc.cancelQueries({ queryKey: ["conversations"] });
-      const remaining = (qc.getQueryData<Conversation[]>(["conversations"]) ?? []).filter((c) => c.id !== id);
+      const prevConversations = qc.getQueryData<Conversation[]>(["conversations"]) ?? [];
+      const prevActiveId = activeConversationId;
+      const remaining = prevConversations.filter((c) => c.id !== id);
       qc.setQueryData(["conversations"], remaining);
       qc.removeQueries({ queryKey: ["messages", id] });
       qc.removeQueries({ queryKey: ["suggestions", id] });
       if (activeConversationId === id) {
         setActiveConversationId(remaining[0]?.id ?? null);
       }
+      return { prevConversations, prevActiveId };
+    },
+    onError: (err, _id, ctx) => {
+      if (ctx) {
+        qc.setQueryData(["conversations"], ctx.prevConversations);
+        setActiveConversationId(ctx.prevActiveId);
+      }
+      showToast(err instanceof Error ? err.message : "Could not delete conversation.", "error");
     },
     onSettled: () => {
       qc.invalidateQueries({ queryKey: ["conversations"] });
@@ -128,6 +141,9 @@ export const ChatPage: React.FC = () => {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["conversations"] });
       qc.invalidateQueries({ queryKey: ["suggestions", activeConversationId] });
+    },
+    onError: (err) => {
+      showToast(err instanceof Error ? err.message : "Could not update conversation.", "error");
     },
   });
 
@@ -147,10 +163,15 @@ export const ChatPage: React.FC = () => {
 
     let convId = activeConversationId;
     if (!convId) {
-      const created = await api.createConversation("New Document Chat", scopedDocIds);
-      qc.invalidateQueries({ queryKey: ["conversations"] });
-      setActiveConversationId(created.id);
-      convId = created.id;
+      try {
+        const created = await api.createConversation("New Document Chat", scopedDocIds);
+        qc.invalidateQueries({ queryKey: ["conversations"] });
+        setActiveConversationId(created.id);
+        convId = created.id;
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : "Could not start conversation.", "error");
+        return;
+      }
     }
 
     streamAbortRef.current?.abort();

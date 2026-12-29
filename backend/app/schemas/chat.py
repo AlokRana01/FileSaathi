@@ -2,7 +2,10 @@ from __future__ import annotations
 
 from datetime import datetime
 from typing import Any, Dict, List, Literal, Optional
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+
+CitationVerificationStatus = Literal["verified", "unsupported", "contradicted", "not_checked"]
 
 
 class CitationOut(BaseModel):
@@ -24,7 +27,10 @@ class CitationOut(BaseModel):
     char_start: int = 0
     char_end: int = 0
     confidence: float = 0.0
-    verified: bool = True
+    verified: bool = False
+    verification_status: CitationVerificationStatus = "not_checked"
+    verification_reason: Optional[str] = None
+    verification_method: Optional[str] = None
 
 
 class ConversationCreate(BaseModel):
@@ -59,6 +65,30 @@ class ChatMessageOut(BaseModel):
     verification_summary: Dict[str, Any] = Field(default_factory=dict)
     created_at: datetime
     citations: List[CitationOut] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def hydrate_citation_statuses(self) -> "ChatMessageOut":
+        status_map = (self.verification_summary or {}).get("citation_statuses")
+        if not isinstance(status_map, dict):
+            for cit in self.citations:
+                if cit.verification_status == "not_checked" and cit.verified:
+                    cit.verification_status = "verified"
+            return self
+        allowed = {"verified", "unsupported", "contradicted", "not_checked"}
+        for cit in self.citations:
+            entry = status_map.get(cit.citation_tag)
+            if isinstance(entry, dict):
+                raw_status = str(entry.get("status") or "").lower()
+                if raw_status in allowed:
+                    cit.verification_status = raw_status  # type: ignore[assignment]
+                    cit.verified = raw_status == "verified"
+                reason = entry.get("reason")
+                method = entry.get("method")
+                cit.verification_reason = str(reason) if reason else None
+                cit.verification_method = str(method) if method else None
+            elif not cit.verified:
+                cit.verification_status = "not_checked"
+        return self
 
 
 class AskRequest(BaseModel):

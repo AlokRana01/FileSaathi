@@ -1,21 +1,136 @@
 from __future__ import annotations
 
+import math
 import re
+import threading
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Set
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
+from app.core.config import settings
+from app.core.logging import logger
 from app.schemas.chat import CitationOut
 from app.services.llm.prompts import INSUFFICIENT_EVIDENCE_MSG
 
 
 _TAG_RE = re.compile(r"\[C(\d+)\]")
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?!\[C\d+\])|(?<=\])\s+(?!\[C\d+\])|\n+")
+_NUMBER_RE = re.compile(r"(?<![A-Za-z0-9])(\d[\d,]*(?:\.\d+)?%?)")
+_NEGATION_RE = re.compile(
+    r"\b(?:not|no|never|none|neither|nor|cannot|can't|won't|wouldn't|shouldn't|couldn't|"
+    r"don't|doesn't|didn't|isn't|aren't|wasn't|weren't|hasn't|haven't|hadn't|without|"
+    r"forbidden|prohibited|disallowed|banned|unable)\b",
+    re.I,
+)
+_PRECEDING_NEGATION_RE = re.compile(
+    r"(?:\bnot|\bno|\bnever|\bwithout|\bcannot|\bcan't|\bdon't|\bdoesn't|\bdidn't|\bwon't)\s+$",
+    re.I,
+)
+_LEADING_MARKDOWN_RE = re.compile(r"^(?:[-*•]\s+|\d+[.)]\s+|#{1,6}\s+)")
+
+# Keep negation terms OUT of stopwords so polarity differences are never erased.
 _STOPWORDS = {
     "the", "and", "for", "that", "with", "this", "from", "are", "was", "were",
-    "have", "has", "had", "not", "but", "can", "will", "into", "their", "they",
+    "have", "has", "had", "but", "can", "will", "into", "their", "they",
     "what", "when", "where", "which", "who", "how", "why", "is", "in", "on", "of",
-    "to", "a", "an", "as", "by", "or", "be", "at", "it",
+    "to", "a", "an", "as", "by", "or", "be", "at", "it", "must", "should", "shall",
+    "every", "each", "all", "any", "some", "many", "more", "most", "very", "also",
+    "per", "only", "up", "about", "there", "these", "those",
 }
+
+_STATUS_SEVERITY = {
+    "verified": 0,
+    "not_checked": 1,
+    "unsupported": 2,
+    "contradicted": 3,
+}
+
+NLICheckFn = Callable[[str, str], Optional[Tuple[str, float]]]
+
+
+class NLICitationVerifier:
+    """
+    Thread-safe local NLI cross-encoder verifier.
+    Strictly loads from local cache (local_files_only=True) so no unapproved weights are downloaded.
+    Returns None when unavailable so callers report 'not_checked', never 'verified'.
+    """
+
+    def __init__(self) -> None:
+        self._model = None
+        self._init_attempted = False
+        self._label_order: List[str] = ["contradiction", "entailment", "neutral"]
+        self._lock = threading.Lock()
+
+    @property
+    def available(self) -> bool:
+        self._ensure_loaded()
+        return self._model is not None
+
+    def reset(self) -> None:
+        with self._lock:
+            self._model = None
+            self._init_attempted = False
+
+    def _ensure_loaded(self) -> None:
+        if self._init_attempted:
+            return
+        with self._lock:
+            if self._init_attempted:
+                return
+            if not settings.NLI_VERIFIER_ENABLED:
+                self._init_attempted = True
+                return
+            try:
+                from sentence_transformers import CrossEncoder
+
+                model = CrossEncoder(settings.NLI_MODEL, local_files_only=True)
+                id2label = getattr(getattr(model, "model", None), "config", None)
+                id2label_map = getattr(id2label, "id2label", None)
+                if isinstance(id2label_map, dict) and id2label_map:
+                    self._label_order = [
+                        str(id2label_map[i]).strip().lower() for i in sorted(id2label_map.keys())
+                    ]
+                self._model = model
+                logger.info(f"Loaded local NLI citation verifier '{settings.NLI_MODEL}'.")
+            except Exception as exc:
+                self._model = None
+                logger.info(
+                    f"Local NLI citation verifier '{settings.NLI_MODEL}' unavailable ({exc}); "
+                    "non-verbatim citations without deterministic contradiction/unrelated signals will be marked 'not_checked'."
+                )
+            finally:
+                self._init_attempted = True
+
+    def check(self, premise: str, hypothesis: str) -> Optional[Tuple[str, float]]:
+        self._ensure_loaded()
+        if self._model is None or not premise.strip() or not hypothesis.strip():
+            return None
+        try:
+            raw = self._model.predict([(premise[:1400], hypothesis[:600])])
+            logits = raw[0]
+            if hasattr(logits, "tolist"):
+                logits = logits.tolist()
+            vals = [float(x) for x in logits]
+            if len(vals) < 3:
+                return None
+            max_v = max(vals)
+            exps = [math.exp(v - max_v) for v in vals]
+            total = sum(exps) or 1.0
+            probs = [e / total for e in exps]
+            best_idx = max(range(len(probs)), key=lambda i: probs[i])
+            raw_label = self._label_order[best_idx] if best_idx < len(self._label_order) else "neutral"
+            if "entail" in raw_label:
+                label = "entailment"
+            elif "contradict" in raw_label:
+                label = "contradiction"
+            else:
+                label = "neutral"
+            return label, float(probs[best_idx])
+        except Exception as exc:
+            logger.warning(f"NLI citation check failed: {exc}")
+            return None
+
+
+nli_verifier = NLICitationVerifier()
 
 
 @dataclass
@@ -32,18 +147,49 @@ def _content_tokens(text: str) -> Set[str]:
     }
 
 
-def _best_supporting_passage(claim: str, chunk_text: str, max_len: int = 280) -> str:
+def _normalize_for_exact(text: str) -> str:
+    cleaned = _TAG_RE.sub("", text)
+    cleaned = _LEADING_MARKDOWN_RE.sub("", cleaned.strip())
+    cleaned = re.sub(r"\*\*|\*|`", "", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip().lower()
+    cleaned = cleaned.rstrip(" .;:!?")
+    return cleaned
+
+
+def _extract_numbers(text: str) -> Set[str]:
+    found: Set[str] = set()
+    for m in _NUMBER_RE.findall(text):
+        norm = m.replace(",", "").rstrip(".")
+        if norm:
+            found.add(norm)
+    return found
+
+
+def _has_negation(text: str) -> bool:
+    return bool(_NEGATION_RE.search(text))
+
+
+def _best_supporting_sentences(claim: str, chunk_text: str) -> List[str]:
     sentences = [s.strip() for s in _SENTENCE_SPLIT_RE.split(chunk_text) if s.strip()]
     if not sentences:
-        return chunk_text[:max_len].strip()
+        return [chunk_text.strip()] if chunk_text.strip() else []
     claim_toks = _content_tokens(claim)
     if not claim_toks:
-        return sentences[0][:max_len]
-    scored = sorted(
+        return sentences[:1]
+    return sorted(
         sentences,
         key=lambda s: (len(claim_toks & _content_tokens(s)) / max(len(claim_toks), 1), len(s)),
         reverse=True,
     )
+
+
+def _best_supporting_passage(claim: str, chunk_text: str, max_len: int = 280) -> str:
+    scored = _best_supporting_sentences(claim, chunk_text)
+    if not scored:
+        return chunk_text[:max_len].strip()
+    claim_toks = _content_tokens(claim)
+    if not claim_toks:
+        return scored[0][:max_len]
     selected: List[str] = []
     cur_len = 0
     for cand in scored:
@@ -60,13 +206,155 @@ def _best_supporting_passage(claim: str, chunk_text: str, max_len: int = 280) ->
     return " ; ".join(selected)
 
 
+def _strip_claim_formatting(claim: str) -> str:
+    text = _TAG_RE.sub("", claim).strip()
+    text = _LEADING_MARKDOWN_RE.sub("", text).strip()
+    text = re.sub(r"\*\*([^*]+)\*\*", r"\1", text)
+    return text.strip()
+
+
+def _clause_for_tag(sentence: str, tag: str) -> str:
+    """When a sentence cites multiple distinct tags (e.g. '... [C1], while ... [C2].'), extract the local clause for `tag`."""
+    all_tags = _TAG_RE.findall(sentence)
+    if len(set(all_tags)) <= 1:
+        return sentence
+    pos = sentence.find(tag)
+    if pos < 0:
+        return sentence
+    # Find the end of the previous different tag before `pos`
+    prev_end = 0
+    for m in _TAG_RE.finditer(sentence):
+        if m.end() <= pos and m.group(0) != tag:
+            prev_end = max(prev_end, m.end())
+    clause = sentence[prev_end:pos].lstrip(" ,;:-—–")
+    return clause.strip() or sentence
+
+
+def _semantic_similarity_if_loaded(claim: str, chunk_text: str) -> Optional[float]:
+    """Uses the already-loaded neural embedding model (never forces a lazy load) to spot unrelated claims."""
+    try:
+        from app.services.rag.embeddings import embedding_service
+
+        if embedding_service._model is None or embedding_service.is_fallback:
+            return None
+        vecs = embedding_service._model.encode(
+            [claim[:500], chunk_text[:1000]],
+            normalize_embeddings=True,
+            show_progress_bar=False,
+        )
+        return float(sum(float(a) * float(b) for a, b in zip(vecs[0], vecs[1])))
+    except Exception:
+        return None
+
+
+def _verify_claim_against_chunk(
+    claim: str,
+    chunk_text: str,
+    *,
+    nli_checker: Optional[NLICheckFn] = None,
+    semantic_sim_fn: Optional[Callable[[str, str], Optional[float]]] = None,
+) -> Tuple[str, str, str, float]:
+    """
+    Returns (status, method, reason, score).
+    status is one of: 'verified', 'unsupported', 'contradicted', 'not_checked'.
+    Never returns 'verified' unless backed by exact quote match or passing NLI entailment.
+    """
+    clean_claim = _strip_claim_formatting(claim)
+    norm_claim = _normalize_for_exact(clean_claim)
+    norm_chunk = _normalize_for_exact(chunk_text)
+    if not norm_claim or not norm_chunk:
+        return "not_checked", "unavailable", "Empty claim or source passage.", 0.0
+
+    # 1. Exact verbatim quote containment (sound proof of textual fidelity if no leading negation clips it)
+    if len(norm_claim) >= 8 and len(norm_claim.split()) >= 2:
+        match_pos = norm_chunk.find(norm_claim)
+        if match_pos >= 0:
+            prefix = norm_chunk[max(0, match_pos - 24) : match_pos]
+            if not _PRECEDING_NEGATION_RE.search(prefix):
+                return "verified", "exact_quote", "Exact quote matched in source passage.", 1.0
+
+    ranked_sents = _best_supporting_sentences(clean_claim, chunk_text)
+    best_sent = ranked_sents[0] if ranked_sents else chunk_text
+    premise_window = " ".join(ranked_sents[:2]) if ranked_sents else chunk_text
+
+    claim_toks = _content_tokens(clean_claim)
+    sent_toks = _content_tokens(best_sent)
+
+    non_num_claim = {t for t in claim_toks if not t.isdigit()}
+    non_num_sent = {t for t in sent_toks if not t.isdigit()}
+    non_num_overlap = (
+        len(non_num_claim & non_num_sent) / max(len(non_num_claim), 1)
+        if non_num_claim
+        else 0.0
+    )
+
+    # 2. Deterministic negation polarity flip guard
+    if non_num_overlap >= 0.50 and len(non_num_claim & non_num_sent) >= 2:
+        if _has_negation(clean_claim) != _has_negation(best_sent):
+            return (
+                "contradicted",
+                "negation_guard",
+                "Claim reverses negation relative to the cited source passage.",
+                0.0,
+            )
+
+    # 3. Deterministic numeric consistency guard
+    claim_nums = _extract_numbers(clean_claim)
+    if claim_nums and non_num_overlap >= 0.35 and len(non_num_claim & non_num_sent) >= 2:
+        chunk_nums = _extract_numbers(chunk_text)
+        sent_nums = _extract_numbers(best_sent)
+        missing_nums = sorted(claim_nums - chunk_nums)
+        if missing_nums and sent_nums:
+            return (
+                "contradicted",
+                "numeric_guard",
+                f"Claim figure(s) {', '.join(missing_nums)} conflict with source figure(s) {', '.join(sorted(sent_nums))}.",
+                0.0,
+            )
+
+    # 4. Real NLI entailment check (if custom checker provided or local NLI model is cached)
+    checker = nli_checker if nli_checker is not None else nli_verifier.check
+    nli_out = checker(premise_window, clean_claim)
+    if nli_out is not None:
+        label, prob = nli_out
+        if label == "entailment" and prob >= 0.60:
+            return "verified", "nli_model", f"Source entails claim (NLI {prob:.2f}).", round(prob, 3)
+        if label == "contradiction" and prob >= 0.55:
+            return "contradicted", "nli_model", f"Source contradicts claim (NLI {prob:.2f}).", round(1.0 - prob, 3)
+        return "unsupported", "nli_model", f"Source does not entail claim (NLI {label}, {prob:.2f}).", round(1.0 - prob, 3)
+
+    # 5. Verifier unavailable: use already-loaded neural embeddings ONLY to catch clearly unrelated claims;
+    #    otherwise report 'not_checked' (never 'verified'!).
+    sim_fn = semantic_sim_fn if semantic_sim_fn is not None else _semantic_similarity_if_loaded
+    sim = sim_fn(clean_claim, premise_window)
+    if sim is not None and sim < 0.55:
+        return (
+            "unsupported",
+            "semantic_guard",
+            f"Claim is semantically unrelated to the cited source passage (similarity {sim:.2f}).",
+            round(max(0.0, sim), 3),
+        )
+
+    return (
+        "not_checked",
+        "unavailable",
+        "Claim could not be verified automatically (local NLI model not installed).",
+        0.0,
+    )
+
+
 def verify_and_bind_citations(
     raw_answer: str,
     tagged_chunks: List[Dict[str, Any]],
+    *,
+    nli_checker: Optional[NLICheckFn] = None,
+    semantic_sim_fn: Optional[Callable[[str, str], Optional[float]]] = None,
 ) -> VerificationResult:
     """
-    Validates every [C#] citation against retrieved chunks, rejects fabricated tags,
-    measures claim-to-chunk lexical grounding & citation coverage, and binds CitationOut items.
+    Validates every [C#] citation against retrieved chunks:
+    - rejects fabricated tags
+    - checks exact verbatim match, negation polarity, numeric consistency, and local NLI entailment
+    - never marks a citation 'verified' when the support check cannot run ('not_checked')
     """
     chunk_by_tag: Dict[str, Dict[str, Any]] = {
         c["citation_tag"]: c for c in tagged_chunks if "citation_tag" in c
@@ -78,9 +366,14 @@ def verify_and_bind_citations(
             citations=[],
             summary={
                 "verified_count": 0,
+                "contradicted_count": 0,
+                "unsupported_count": 0,
+                "not_checked_count": 0,
                 "rejected_tags": [],
                 "unsupported_claims": 0,
                 "citation_coverage": 0.0,
+                "citation_statuses": {},
+                "verifier_available": nli_checker is not None or nli_verifier.available,
                 "grounded": False,
             },
         )
@@ -91,9 +384,14 @@ def verify_and_bind_citations(
             citations=[],
             summary={
                 "verified_count": 0,
+                "contradicted_count": 0,
+                "unsupported_count": 0,
+                "not_checked_count": 0,
                 "rejected_tags": [],
                 "unsupported_claims": 0,
                 "citation_coverage": 0.0,
+                "citation_statuses": {},
+                "verifier_available": nli_checker is not None or nli_verifier.available,
                 "grounded": False,
             },
         )
@@ -119,10 +417,11 @@ def verify_and_bind_citations(
     total_claim_count = 0
     claim_overlaps: List[float] = []
     tag_to_best_claim: Dict[str, str] = {}
+    tag_check_results: Dict[str, List[Tuple[str, str, str, float]]] = {}
 
     for sent in sentences:
         tags_in_sent = [f"[C{m}]" for m in _TAG_RE.findall(sent)]
-        sent_clean = _TAG_RE.sub("", sent).strip()
+        sent_clean = _strip_claim_formatting(sent)
         sent_toks = _content_tokens(sent_clean)
         if not sent_toks:
             continue
@@ -134,6 +433,7 @@ def verify_and_bind_citations(
             continue
 
         best_overlap = 0.0
+        sent_has_bad = False
         for t in tags_in_sent:
             chunk = chunk_by_tag.get(t)
             if not chunk:
@@ -145,18 +445,55 @@ def verify_and_bind_citations(
                 tag_to_best_claim[t] = sent_clean
             else:
                 tag_to_best_claim[t] = f"{tag_to_best_claim[t]} {sent_clean}"
+
+            clause_for_tag = _clause_for_tag(sent, t)
+            status, method, reason, score = _verify_claim_against_chunk(
+                clause_for_tag,
+                chunk["text"],
+                nli_checker=nli_checker,
+                semantic_sim_fn=semantic_sim_fn,
+            )
+            tag_check_results.setdefault(t, []).append((status, method, reason, score))
+            if status in {"contradicted", "unsupported"}:
+                sent_has_bad = True
+
         claim_overlaps.append(best_overlap)
-        if best_overlap < 0.12 and len(sent_toks) >= 5:
+        if sent_has_bad or (best_overlap < 0.12 and len(sent_toks) >= 5):
             unsupported_claims += 1
         elif len(sent_toks) >= 4 and not sent_clean.endswith(":"):
             cited_claim_count += 1
 
     citations: List[CitationOut] = []
+    citation_statuses: Dict[str, Dict[str, Any]] = {}
+    counts = {"verified": 0, "contradicted": 0, "unsupported": 0, "not_checked": 0}
+
     for tag in valid_tags_seen:
         ch = chunk_by_tag[tag]
         claim_for_tag = tag_to_best_claim.get(tag, "")
         quoted = _best_supporting_passage(claim_for_tag, ch["text"])
         conf = float(ch.get("rerank_score") or ch.get("semantic_score") or ch.get("bm25_score") or 0.75)
+
+        checks = tag_check_results.get(tag, [])
+        if not checks:
+            c_status, c_method, c_reason, c_score = (
+                "not_checked",
+                "unavailable",
+                "No claim text attached to this citation.",
+                0.0,
+            )
+        else:
+            c_status, c_method, c_reason, c_score = max(
+                checks, key=lambda item: _STATUS_SEVERITY.get(item[0], 1)
+            )
+
+        counts[c_status] += 1
+        citation_statuses[tag] = {
+            "status": c_status,
+            "method": c_method,
+            "reason": c_reason,
+            "score": round(float(c_score), 3),
+        }
+
         citations.append(
             CitationOut(
                 document_id=ch["document_id"],
@@ -174,7 +511,10 @@ def verify_and_bind_citations(
                 char_start=int(ch.get("char_start", 0)),
                 char_end=int(ch.get("char_end", 0)),
                 confidence=round(min(max(conf, 0.0), 1.0), 3),
-                verified=True,
+                verified=(c_status == "verified"),
+                verification_status=c_status,  # type: ignore[arg-type]
+                verification_reason=c_reason,
+                verification_method=c_method,
             )
         )
 
@@ -186,14 +526,19 @@ def verify_and_bind_citations(
         cleaned_answer=cleaned,
         citations=citations,
         summary={
-            "verified_count": len(citations),
+            "verified_count": counts["verified"],
+            "contradicted_count": counts["contradicted"],
+            "unsupported_count": counts["unsupported"],
+            "not_checked_count": counts["not_checked"],
             "rejected_tags": rejected_tags,
             "unsupported_claims": unsupported_claims,
             "citation_coverage": coverage,
             "avg_grounding_overlap": avg_grounding,
             "conflict_detected": bool(conflict_note),
             "conflict_note": conflict_note,
-            "grounded": len(citations) > 0,
+            "citation_statuses": citation_statuses,
+            "verifier_available": nli_checker is not None or nli_verifier.available,
+            "grounded": counts["verified"] > 0 and counts["contradicted"] == 0,
         },
     )
 
@@ -245,9 +590,6 @@ def synthesize_extractive_answer(
     if not scored_lines:
         return INSUFFICIENT_EVIDENCE_MSG
 
-    # Calibrated out-of-scope refusal guard:
-    # Dense BGE embeddings can return ~0.45-0.65 cosine on unrelated text, while neural CrossEncoder
-    # drops below ~0.01 on off-topic queries and answerable queries score > 0.50.
     top_overlap = len(q_toks & _content_tokens(" ".join(ch["text"] for ch in tagged_chunks))) / max(len(q_toks), 1)
     top_sem = max(float(ch.get("semantic_score") or 0.0) for ch in tagged_chunks)
     top_bm25 = max(float(ch.get("bm25_score") or 0.0) for ch in tagged_chunks)

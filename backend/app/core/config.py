@@ -58,6 +58,8 @@ class Settings(BaseSettings):
     MODEL_PRELOAD_ON_STARTUP: bool = False
     RERANKER_ENABLED: bool = True
     RERANKER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    NLI_VERIFIER_ENABLED: bool = True
+    NLI_MODEL: str = "cross-encoder/nli-deberta-v3-small"
     DEFAULT_CHUNKING_STRATEGY: str = "structure_aware"
     DEFAULT_CHUNK_SIZE: int = 700
     DEFAULT_CHUNK_OVERLAP: int = 120

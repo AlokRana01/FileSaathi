@@ -1,10 +1,27 @@
 import React, { useState } from "react";
-import { Download, ExternalLink, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Download, ExternalLink, HelpCircle, XCircle } from "lucide-react";
 import { api, resolveApiUrl } from "@/lib/api";
-import type { IntelligenceResponse } from "@/lib/types";
+import type { Citation, IntelligenceResponse } from "@/lib/types";
 import { useAppStore } from "@/store/useAppStore";
 import { Badge, Button, Card } from "@/components/ui/primitives";
 import AnimatedContent from "@/components/reactbits/AnimatedContent";
+
+type CitStatus = "verified" | "unsupported" | "contradicted" | "not_checked";
+
+function resolveCitStatus(cit: Citation): CitStatus {
+  if (cit.verification_status) return cit.verification_status;
+  return cit.verified ? "verified" : "not_checked";
+}
+
+const CIT_STATUS_META: Record<
+  CitStatus,
+  { label: string; tone: "success" | "warning" | "danger" | "neutral"; icon: React.ReactNode }
+> = {
+  verified: { label: "Verified", tone: "success", icon: <CheckCircle2 className="h-3 w-3" /> },
+  not_checked: { label: "Not checked", tone: "neutral", icon: <HelpCircle className="h-3 w-3" /> },
+  unsupported: { label: "Unsupported", tone: "warning", icon: <AlertTriangle className="h-3 w-3" /> },
+  contradicted: { label: "Contradicted", tone: "danger", icon: <XCircle className="h-3 w-3" /> },
+};
 
 interface IntelligenceResultPanelProps {
   result: IntelligenceResponse;
@@ -75,12 +92,23 @@ export const IntelligenceResultPanel: React.FC<IntelligenceResultPanelProps> = (
             <div className="mt-1 flex flex-wrap items-center gap-2">
               <Badge tone="accent">{result.mode}</Badge>
               <Badge tone="neutral">{result.model_used}</Badge>
-              {result.citations.length > 0 && (
-                <Badge tone="success">
-                  <CheckCircle2 className="h-3 w-3" />
-                  Checked against {result.citations.length} source{result.citations.length > 1 ? "s" : ""}
-                </Badge>
-              )}
+              {result.citations.length > 0 && (() => {
+                const counts: Record<CitStatus, number> = {
+                  verified: 0,
+                  not_checked: 0,
+                  unsupported: 0,
+                  contradicted: 0,
+                };
+                for (const c of result.citations) counts[resolveCitStatus(c)] += 1;
+                return (["verified", "contradicted", "unsupported", "not_checked"] as const)
+                  .filter((st) => counts[st] > 0)
+                  .map((st) => (
+                    <Badge key={st} tone={CIT_STATUS_META[st].tone}>
+                      {CIT_STATUS_META[st].icon}
+                      {counts[st]} {CIT_STATUS_META[st].label.toLowerCase()}
+                    </Badge>
+                  ));
+              })()}
             </div>
           </div>
 
@@ -110,19 +138,32 @@ export const IntelligenceResultPanel: React.FC<IntelligenceResultPanelProps> = (
               Supporting Source Quotes (Click to Open)
             </div>
             <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
-              {result.citations.map((cit) => (
-                <button
-                  key={`${cit.chunk_id}-${cit.citation_tag}`}
-                  type="button"
-                  onClick={() => openCitationInViewer(cit)}
-                  className="w-full rounded-xl border border-slate-800/80 bg-[#0B0D12] p-3 text-left text-xs hover:border-[#6366F1]/60 focus:outline-none focus:ring-2 focus:ring-[#6366F1]/50 transition-colors"
-                >
-                  <div className="font-medium text-indigo-300">
-                    {cit.citation_tag} {cit.citation_label}
-                  </div>
-                  <p className="mt-1 line-clamp-2 text-[#94A3B8]">"{cit.quoted_passage}"</p>
-                </button>
-              ))}
+              {result.citations.map((cit) => {
+                const st = resolveCitStatus(cit);
+                const meta = CIT_STATUS_META[st];
+                return (
+                  <button
+                    key={`${cit.chunk_id}-${cit.citation_tag}`}
+                    type="button"
+                    onClick={() => openCitationInViewer(cit)}
+                    className="w-full rounded-xl border border-slate-800/80 bg-[#0B0D12] p-3 text-left text-xs hover:border-[#6366F1]/60 focus:outline-none focus:ring-2 focus:ring-[#6366F1]/50 transition-colors"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-medium text-indigo-300">
+                        {cit.citation_tag} {cit.citation_label}
+                      </span>
+                      <Badge tone={meta.tone}>
+                        {meta.icon}
+                        {meta.label}
+                      </Badge>
+                    </div>
+                    {cit.verification_reason && (
+                      <p className="mt-1 text-[11px] text-[#94A3B8]">{cit.verification_reason}</p>
+                    )}
+                    <p className="mt-1 line-clamp-2 text-[#94A3B8]">"{cit.quoted_passage}"</p>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}

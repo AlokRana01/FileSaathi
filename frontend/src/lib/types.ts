@@ -94,6 +94,9 @@ export interface Citation {
   char_end: number;
   confidence: number;
   verified: boolean;
+  verification_status?: "verified" | "unsupported" | "contradicted" | "not_checked";
+  verification_reason?: string | null;
+  verification_method?: string | null;
 }
 
 export interface Conversation {

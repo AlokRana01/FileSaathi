@@ -1,8 +1,56 @@
 import React, { useState } from "react";
-import { Bot, CheckCircle2, ChevronDown, ChevronUp, ExternalLink, ShieldAlert, User } from "lucide-react";
+import {
+  AlertTriangle,
+  Bot,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  HelpCircle,
+  ShieldAlert,
+  User,
+  XCircle,
+} from "lucide-react";
 import type { ChatMessage, Citation } from "@/lib/types";
 import { useAppStore } from "@/store/useAppStore";
 import { Badge } from "@/components/ui/primitives";
+
+type CitStatus = "verified" | "unsupported" | "contradicted" | "not_checked";
+
+function resolveCitationStatus(cit: Citation): CitStatus {
+  if (cit.verification_status) return cit.verification_status;
+  return cit.verified ? "verified" : "not_checked";
+}
+
+const CITATION_STATUS_META: Record<
+  CitStatus,
+  { label: string; tone: "success" | "warning" | "danger" | "neutral"; icon: React.ReactNode; chipClass: string }
+> = {
+  verified: {
+    label: "Verified",
+    tone: "success",
+    icon: <CheckCircle2 className="h-3 w-3" />,
+    chipClass: "border-[#22C55E]/40 text-emerald-300",
+  },
+  not_checked: {
+    label: "Not checked",
+    tone: "neutral",
+    icon: <HelpCircle className="h-3 w-3" />,
+    chipClass: "border-slate-600/80 text-[#94A3B8]",
+  },
+  unsupported: {
+    label: "Unsupported",
+    tone: "warning",
+    icon: <AlertTriangle className="h-3 w-3" />,
+    chipClass: "border-amber-500/40 text-amber-300",
+  },
+  contradicted: {
+    label: "Contradicted",
+    tone: "danger",
+    icon: <XCircle className="h-3 w-3" />,
+    chipClass: "border-red-500/40 text-red-300",
+  },
+};
 
 interface MessageBubbleProps {
   message: ChatMessage;
@@ -80,14 +128,31 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, isStreami
           </div>
         )}
 
-        {!isUser && message.citations && message.citations.length > 0 && (
+        {!isUser && message.citations && message.citations.length > 0 && (() => {
+          const statusCounts: Record<CitStatus, number> = {
+            verified: 0,
+            not_checked: 0,
+            unsupported: 0,
+            contradicted: 0,
+          };
+          for (const cit of message.citations) {
+            statusCounts[resolveCitationStatus(cit)] += 1;
+          }
+          return (
           <div className="mt-3 border-t border-slate-800/80 pt-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
-                <Badge tone="success">
-                  <CheckCircle2 className="h-3 w-3" />
-                  Checked against {message.citations.length} source{message.citations.length > 1 ? "s" : ""}
-                </Badge>
+                {(["verified", "contradicted", "unsupported", "not_checked"] as const)
+                  .filter((st) => statusCounts[st] > 0)
+                  .map((st) => {
+                    const meta = CITATION_STATUS_META[st];
+                    return (
+                      <Badge key={st} tone={meta.tone}>
+                        {meta.icon}
+                        {statusCounts[st]} {meta.label.toLowerCase()}
+                      </Badge>
+                    );
+                  })}
                 {modelLabel && <Badge tone="neutral">{modelLabel}</Badge>}
               </div>
               <button
@@ -108,41 +173,64 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, isStreami
             </div>
 
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {message.citations.map((cit) => (
-                <button
-                  key={`${cit.chunk_id}-${cit.citation_tag}`}
-                  type="button"
-                  onClick={() => openCitationInViewer(cit)}
-                  className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-md border border-slate-700/80 bg-[#1B2230] px-2.5 py-1 text-xs text-[#F8FAFC] hover:border-[#6366F1] transition-colors"
-                >
-                  <span className="shrink-0 font-semibold text-indigo-300">{cit.citation_tag}</span>
-                  <span className="truncate text-[#94A3B8]">{cit.citation_label}</span>
-                </button>
-              ))}
+              {message.citations.map((cit) => {
+                const st = resolveCitationStatus(cit);
+                const meta = CITATION_STATUS_META[st];
+                return (
+                  <button
+                    key={`${cit.chunk_id}-${cit.citation_tag}`}
+                    type="button"
+                    onClick={() => openCitationInViewer(cit)}
+                    title={cit.verification_reason || meta.label}
+                    className={`inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-md border bg-[#1B2230] px-2.5 py-1 text-xs text-[#F8FAFC] hover:border-[#6366F1] transition-colors ${meta.chipClass}`}
+                  >
+                    <span className="shrink-0 font-semibold text-indigo-300">{cit.citation_tag}</span>
+                    <span className="truncate text-[#94A3B8]">{cit.citation_label}</span>
+                    <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-medium">
+                      {meta.icon}
+                      {meta.label}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
             {expandedCitations && (
               <div className="mt-3 space-y-2">
-                {message.citations.map((cit) => (
-                  <button
-                    key={`exp-${cit.chunk_id}-${cit.citation_tag}`}
-                    type="button"
-                    onClick={() => openCitationInViewer(cit)}
-                    className="w-full text-left rounded-lg border border-slate-800 bg-[#0B0D12] p-3 text-xs hover:border-[#6366F1]/60 focus:outline-none focus:ring-2 focus:ring-[#6366F1]/50 transition-colors"
-                  >
-                    <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-indigo-300 font-medium">
-                      <span className="break-words">
-                        {cit.citation_tag} {cit.citation_label}
-                      </span>
-                      <span className="shrink-0 text-[#22C55E]">{Math.round(cit.confidence * 100)}% match</span>
-                    </div>
-                    <p className="text-[#94A3B8] leading-relaxed break-words">"{cit.quoted_passage}"</p>
-                  </button>
-                ))}
+                {message.citations.map((cit) => {
+                  const st = resolveCitationStatus(cit);
+                  const meta = CITATION_STATUS_META[st];
+                  return (
+                    <button
+                      key={`exp-${cit.chunk_id}-${cit.citation_tag}`}
+                      type="button"
+                      onClick={() => openCitationInViewer(cit)}
+                      className="w-full text-left rounded-lg border border-slate-800 bg-[#0B0D12] p-3 text-xs hover:border-[#6366F1]/60 focus:outline-none focus:ring-2 focus:ring-[#6366F1]/50 transition-colors"
+                    >
+                      <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-indigo-300 font-medium">
+                        <span className="break-words">
+                          {cit.citation_tag} {cit.citation_label}
+                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <Badge tone={meta.tone}>
+                            {meta.icon}
+                            {meta.label}
+                          </Badge>
+                          <span className="text-[#94A3B8]">{Math.round(cit.confidence * 100)}% retrieval</span>
+                        </div>
+                      </div>
+                      {cit.verification_reason && (
+                        <p className="mb-1 text-[11px] text-[#94A3B8]">{cit.verification_reason}</p>
+                      )}
+                      <p className="text-[#94A3B8] leading-relaxed break-words">"{cit.quoted_passage}"</p>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
-        )}
+          );
+        })()}
       </div>
 
       {isUser && (

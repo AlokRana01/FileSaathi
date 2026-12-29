@@ -449,7 +449,13 @@ def test_citation_verifier_conflicts_modes_and_prompt_builder() -> None:
         "Hallucinated reference [C7]."
     )
     ver = verify_and_bind_citations(raw, chunks)
-    assert ver.summary["verified_count"] == 2
+    # Without an installed NLI model, paraphrased claims must be marked 'not_checked' (never 'verified'),
+    # and multi-citation clause splitting must not falsely flag [C1] (90 days) against [C2] (30 days).
+    assert ver.summary["verified_count"] == 0
+    assert ver.summary["contradicted_count"] == 0
+    assert ver.summary["not_checked_count"] == 2
+    assert len(ver.citations) == 2
+    assert all(c.verification_status == "not_checked" and c.verified is False for c in ver.citations)
     assert ver.summary["rejected_tags"] == ["[C7]"]
     assert ver.summary["unsupported_claims"] >= 1
     assert ver.summary["conflict_detected"] is True

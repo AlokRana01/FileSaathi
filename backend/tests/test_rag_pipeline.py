@@ -92,3 +92,28 @@ def test_retriever_returns_empty_when_nothing_passes_threshold() -> None:
     finally:
         vector_store.delete_document(doc_id)
         bm25_store.delete_document(doc_id)
+
+
+def test_empty_document_ids_filter_never_fails_open() -> None:
+    """Issue E: Passing document_ids=[] must return zero hits, never search all users' documents."""
+    doc_id = "11111111-1111-1111-1111-111111118888"
+    chunks = [
+        {
+            "id": "22222222-2222-2222-2222-222222228801",
+            "chunk_index": 0,
+            "text": "Confidential salary budget is 9.5 million dollars.",
+            "page_number": 1,
+            "section_heading": "HR",
+            "char_start": 0,
+            "char_end": 50,
+        }
+    ]
+    vecs = embedding_service.embed_texts([c["text"] for c in chunks])
+    vector_store.upsert_chunks(doc_id, "SecretHR.pdf", "pdf", chunks, vecs)
+    bm25_store.upsert_document_chunks(doc_id, "SecretHR.pdf", "pdf", chunks)
+    try:
+        assert vector_store.search(vecs[0], document_ids=[], top_k=5) == []
+        assert bm25_store.search("salary budget", document_ids=[], top_k=5) == []
+    finally:
+        vector_store.delete_document(doc_id)
+        bm25_store.delete_document(doc_id)

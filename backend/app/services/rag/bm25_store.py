@@ -164,7 +164,9 @@ class BM25Store:
         self,
         document_ids: Optional[List[str]],
     ) -> Optional[Tuple[List[Dict[str, Any]], List[FrozenSet[str]], BM25Okapi]]:
-        cache_key: Optional[Tuple[str, ...]] = tuple(sorted(set(document_ids))) if document_ids else None
+        if document_ids is not None and len(document_ids) == 0:
+            return None
+        cache_key: Optional[Tuple[str, ...]] = tuple(sorted(set(document_ids))) if document_ids is not None else None
         cached = self._bm25_cache.get(cache_key)
         if cached and cached[0] == self._corpus_version:
             return cached[1], cached[2], cached[3]
@@ -201,6 +203,8 @@ class BM25Store:
         document_ids: Optional[List[str]] = None,
         top_k: int = 12,
     ) -> List[Dict[str, Any]]:
+        if document_ids is not None and len(document_ids) == 0:
+            return []
         query_tokens = tokenize_for_bm25(query)
         if not query_tokens:
             return []

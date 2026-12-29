@@ -240,6 +240,9 @@ class QdrantVectorStore:
         model_id: Optional[str] = None,
         is_fallback: Optional[bool] = None,
     ) -> List[Dict[str, Any]]:
+        if document_ids is not None and len(document_ids) == 0:
+            return []
+
         from app.services.rag.embeddings import embedding_service
 
         resolved_model = model_id or embedding_service.active_model_id

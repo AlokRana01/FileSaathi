@@ -45,13 +45,21 @@ from app.services.rag.reranker import RerankerService
 # ---------------------------------------------------------------------------
 
 
-def test_sanitize_filename_edge_cases() -> None:
+def test_sanitize_filename_edge_cases(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pathlib import PurePosixPath
+    from app.core import security as sec_mod
+
     assert sanitize_filename("quarterly_report-2025.pdf") == "quarterly_report-2025.pdf"
     assert sanitize_filename("../../etc/passwd") == "passwd"
     assert sanitize_filename(r"C:\Windows\System32\drivers\etc\hosts") == "hosts"
     assert sanitize_filename('bad"name\n<script>.txt') == "bad_name_script_.txt"
     assert sanitize_filename("...") == "uploaded_document"
     assert sanitize_filename("   ") == "uploaded_document"
+
+    # Simulate POSIX host: Windows-style backslash paths must still strip to basename (Issue J)
+    monkeypatch.setattr(sec_mod, "Path", PurePosixPath)
+    assert sanitize_filename(r"C:\Windows\System32\drivers\etc\hosts") == "hosts"
+    assert sanitize_filename(r"..\..\secret\report.pdf") == "report.pdf"
 
 
 def test_extract_extension_normalization() -> None:

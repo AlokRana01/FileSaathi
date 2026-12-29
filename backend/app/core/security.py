@@ -72,8 +72,9 @@ BLOCKED_SIGNATURES: Tuple[bytes, ...] = (
 
 
 def sanitize_filename(filename: str, max_length: int = 255) -> str:
-    """Strip directory traversal, unsafe characters, and cap length at <= 255 chars preserving extension."""
-    base = Path(filename).name
+    """Strip directory traversal (POSIX & Windows separators), unsafe characters, and cap length at <= 255 chars preserving extension."""
+    normalized = filename.replace("\\", "/")
+    base = Path(normalized).name
     cleaned = re.sub(r"[^A-Za-z0-9._\- ]+", "_", base).strip(" .")
     if not cleaned:
         return "uploaded_document"

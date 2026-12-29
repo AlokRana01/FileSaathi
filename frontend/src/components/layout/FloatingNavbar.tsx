@@ -119,8 +119,41 @@ export const FloatingNavbar: React.FC = () => {
   const accountBtnRef = useRef<HTMLButtonElement | null>(null);
   const toolsMenuRef = useRef<HTMLDivElement | null>(null);
   const accountMenuRef = useRef<HTMLDivElement | null>(null);
+  const toolsCloseTimerRef = useRef<number | null>(null);
+  const toolsOpenedByHoverRef = useRef(false);
   const toolsMenuId = useId();
   const accountMenuId = useId();
+
+  useEffect(() => {
+    return () => {
+      if (toolsCloseTimerRef.current !== null) window.clearTimeout(toolsCloseTimerRef.current);
+    };
+  }, []);
+
+  const clearToolsCloseTimer = () => {
+    if (toolsCloseTimerRef.current !== null) {
+      window.clearTimeout(toolsCloseTimerRef.current);
+      toolsCloseTimerRef.current = null;
+    }
+  };
+
+  const handleToolsPointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    clearToolsCloseTimer();
+    if (openMenu !== "tools") {
+      toolsOpenedByHoverRef.current = true;
+      setOpenMenu("tools");
+    }
+  };
+
+  const handleToolsPointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || !toolsOpenedByHoverRef.current) return;
+    clearToolsCloseTimer();
+    toolsCloseTimerRef.current = window.setTimeout(() => {
+      toolsOpenedByHoverRef.current = false;
+      setOpenMenu((prev) => (prev === "tools" ? null : prev));
+    }, 140);
+  };
 
   const { triggerRipple: toolsRipple, rippleEl: toolsRippleEl } = useClickRipple();
   const { triggerRipple: settingsRipple, rippleEl: settingsRippleEl } = useClickRipple();
@@ -133,8 +166,18 @@ export const FloatingNavbar: React.FC = () => {
 
   // Close menus on route change
   useEffect(() => {
+    clearToolsCloseTimer();
+    toolsOpenedByHoverRef.current = false;
     setOpenMenu(null);
   }, [pathname]);
+
+  // Reset hover-open state whenever Tools is no longer the active menu
+  useEffect(() => {
+    if (openMenu !== "tools") {
+      clearToolsCloseTimer();
+      toolsOpenedByHoverRef.current = false;
+    }
+  }, [openMenu]);
 
   // Close on Escape (returning focus to trigger) and outside click
   useEffect(() => {
@@ -168,15 +211,22 @@ export const FloatingNavbar: React.FC = () => {
     menu: Exclude<OpenMenu, null>,
     e: React.KeyboardEvent<HTMLButtonElement>
   ) => {
-    if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (menu === "tools") {
+        clearToolsCloseTimer();
+        toolsOpenedByHoverRef.current = false;
+      }
+      const focusFirst = () => {
+        const container = menu === "tools" ? toolsMenuRef.current : accountMenuRef.current;
+        const first = container?.querySelector<HTMLElement>('[role="menuitem"]');
+        first?.focus();
+      };
+      if (openMenu === menu) {
+        focusFirst();
+      } else {
         setOpenMenu(menu);
-        window.requestAnimationFrame(() => {
-          const container = menu === "tools" ? toolsMenuRef.current : accountMenuRef.current;
-          const first = container?.querySelector<HTMLElement>('[role="menuitem"]');
-          first?.focus();
-        });
+        window.requestAnimationFrame(focusFirst);
       }
     }
   };
@@ -257,8 +307,12 @@ export const FloatingNavbar: React.FC = () => {
           );
         })}
 
-        {/* Tools Dropdown Trigger */}
-        <div className="relative">
+        {/* Tools Dropdown Trigger (opens on hover, click, and keyboard) */}
+        <div
+          className="relative"
+          onPointerEnter={handleToolsPointerEnter}
+          onPointerLeave={handleToolsPointerLeave}
+        >
           <button
             ref={toolsBtnRef}
             type="button"
@@ -268,6 +322,12 @@ export const FloatingNavbar: React.FC = () => {
             data-active={toolsActive ? "true" : "false"}
             onClick={(e) => {
               toolsRipple(e);
+              clearToolsCloseTimer();
+              if (openMenu === "tools" && toolsOpenedByHoverRef.current) {
+                toolsOpenedByHoverRef.current = false;
+                return;
+              }
+              toolsOpenedByHoverRef.current = false;
               setOpenMenu((prev) => (prev === "tools" ? null : "tools"));
             }}
             onKeyDown={(e) => handleTriggerKeyDown("tools", e)}
@@ -315,7 +375,7 @@ export const FloatingNavbar: React.FC = () => {
                 exit={{ opacity: 0, y: -6, scale: 0.96 }}
                 transition={{ duration: 0.18, ease: EASE_OUT }}
                 style={{ transformOrigin: "top left" }}
-                className="absolute left-0 top-[calc(100%+12px)] z-40 min-w-[220px] rounded-2xl border border-slate-700/70 bg-[#141926]/95 p-2 shadow-[0_18px_48px_rgba(0,0,0,0.55)] backdrop-blur-md"
+                className="absolute left-0 top-[calc(100%+12px)] z-40 min-w-[220px] rounded-2xl border border-slate-700/70 bg-[#141926]/95 p-2 shadow-[0_18px_48px_rgba(0,0,0,0.55)] backdrop-blur-md before:absolute before:-top-3 before:inset-x-0 before:h-3 before:content-['']"
               >
                 {TOOLS_MENU_ITEMS.map((item, idx) => {
                   const itemActive =

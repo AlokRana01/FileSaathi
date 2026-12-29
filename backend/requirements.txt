@@ -1,0 +1,60 @@
+# Pinned direct dependencies (see requirements.lock for full transitive lockfile)
+# PyTorch CPU wheel requires: --extra-index-url https://download.pytorch.org/whl/cpu
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.3
+email-validator==2.4.0
+python-multipart==0.0.34
+python-dotenv==1.2.4
+
+# Security & Authentication
+argon2-cffi==25.1.0
+PyJWT==2.15.1
+
+# Database & Migrations
+SQLAlchemy==2.1.9
+alembic==1.20.1
+psycopg[binary]==3.3.9
+
+# Vector DB & RAG (isolated CPU PyTorch stack — no torchvision conflict)
+torch==2.6.0+cpu
+transformers==5.25.0
+sentence-transformers==6.3.0
+tokenizers==0.23.3
+numpy==2.5.5
+scipy==1.18.1
+qdrant-client==1.20.0
+rank-bm25==0.2.2
+langchain-text-splitters==1.2.0
+tiktoken==0.14.0
+
+# Document Processing & OCR
+PyMuPDF==2.2
+python-docx==1.2.0
+openpyxl==3.1.5
+xlrd==2.0.2
+python-pptx==1.0.2
+beautifulsoup4==4.15.0
+lxml==6.2.1
+defusedxml==0.7.1
+striprtf==0.0.35
+EbookLib==0.21
+odfpy==1.4.1
+pillow==13.0.0
+pytesseract==0.3.13
+
+# Export
+fpdf2==2.9.0
+
+# HTTP Clients & Async Workers
+httpx==0.29.0
+celery==5.7.0
+redis==8.2.0
+
+# Testing, Linting & Security Scanning
+pytest==9.2.0
+pytest-asyncio==1.5.0
+playwright==1.65.3
+ruff==0.17.6
+pip-audit==2.10.1

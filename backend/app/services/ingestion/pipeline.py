@@ -297,12 +297,22 @@ def recover_stuck_jobs(max_age_seconds: int = 0, re_run_sync: bool = False) -> D
         db.commit()
 
     if re_run_sync and recovered_ids:
-        with SessionLocal() as db:
-            pairs = [
-                (j.document_id, j.id)
-                for j in db.query(ProcessingJob).filter(ProcessingJob.id.in_(recovered_ids)).all()
-            ]
-        for doc_id, jid in pairs:
-            process_document_pipeline(doc_id, jid)
+        dispatch_recovered_jobs(recovered_ids)
 
     return {"recovered_jobs": recovered_ids, "failed_jobs": failed_ids}
+
+
+def dispatch_recovered_jobs(job_ids: List[str]) -> None:
+    """Re-run recovered ingestion jobs sequentially in order."""
+    if not job_ids:
+        return
+    with SessionLocal() as db:
+        pairs = [
+            (j.document_id, j.id)
+            for j in db.query(ProcessingJob).filter(ProcessingJob.id.in_(job_ids)).all()
+        ]
+    for doc_id, jid in pairs:
+        try:
+            process_document_pipeline(doc_id, jid)
+        except Exception as exc:
+            logger.exception(f"Recovered job {jid} for document {doc_id} failed: {exc}")

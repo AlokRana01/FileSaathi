@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 import uuid
 from contextlib import asynccontextmanager
+import threading
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -22,7 +23,7 @@ from app.core.config import ROOT_DIR, settings
 from app.core.logging import logger, request_id_ctx
 from app.core.rate_limit import enforce_rate_limit
 from app.db.session import active_db_backend, init_db
-from app.services.ingestion.pipeline import recover_stuck_jobs
+from app.services.ingestion.pipeline import dispatch_recovered_jobs, recover_stuck_jobs
 from app.services.llm.provider import llm_provider
 from app.services.rag.embeddings import embedding_service
 from app.services.rag.reranker import reranker_service
@@ -58,6 +59,13 @@ async def lifespan(app: FastAPI):
     recovery = recover_stuck_jobs(max_age_seconds=0, re_run_sync=False)
     if recovery["recovered_jobs"] or recovery["failed_jobs"]:
         logger.warning(f"Startup job recovery executed: {recovery}")
+    if recovery["recovered_jobs"]:
+        threading.Thread(
+            target=dispatch_recovered_jobs,
+            args=(list(recovery["recovered_jobs"]),),
+            name="knowvia-job-recovery",
+            daemon=True,
+        ).start()
 
     if settings.MODEL_PRELOAD_ON_STARTUP:
         embedding_service.embed_query("startup model warmup")

@@ -177,3 +177,47 @@ def test_production_config_validation_rejects_insecure_defaults(monkeypatch: pyt
     assert "QDRANT_MODE=server" in msg
     assert "CORS_ORIGINS" in msg
     assert "COOKIE_SECURE=true" in msg
+
+
+def test_startup_recovery_dispatches_recovered_jobs(client: TestClient) -> None:
+    """Issue F: Interrupted jobs recovered during lifespan startup must be re-dispatched, not left pending."""
+    import asyncio
+    import time
+    from app.main import app, lifespan
+
+    up = client.post(
+        "/api/documents/upload",
+        files=[("files", ("recover_me.md", b"# Recovery\nThis document must finish indexing after restart.", "text/markdown"))],
+        data={"sync": "true"},
+    )
+    assert up.status_code == 200
+    doc_id = up.json()["uploaded"][0]["document"]["id"]
+
+    with SessionLocal() as db:
+        doc = db.get(Document, doc_id)
+        doc.status = "processing"
+        job = ProcessingJob(document_id=doc_id, status="running", stage="extracting", progress=30, attempt_count=0)
+        db.add(job)
+        db.commit()
+        stuck_id = job.id
+
+    async def _restart() -> None:
+        async with lifespan(app):
+            # Allow background threadpool recovery task to run
+            for _ in range(40):
+                with SessionLocal() as db:
+                    j = db.get(ProcessingJob, stuck_id)
+                    if j and j.status in {"completed", "failed"}:
+                        break
+                await asyncio.sleep(0.25)
+
+    asyncio.run(_restart())
+    time.sleep(0.05)
+
+    with SessionLocal() as db:
+        j_after = db.get(ProcessingJob, stuck_id)
+        d_after = db.get(Document, doc_id)
+        assert j_after.status == "completed", f"Recovered job left in status={j_after.status!r} stage={j_after.stage!r}"
+        assert d_after.status == "indexed"
+
+    assert client.delete(f"/api/documents/{doc_id}").status_code == 200

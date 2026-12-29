@@ -140,3 +140,26 @@ def test_regression_delete_referenced_document_keeps_chat_history_safe(client: T
     msgs = client.get(f"/api/chat/conversations/{conv['id']}/messages")
     assert msgs.status_code == 200
     assert client.delete(f"/api/chat/conversations/{conv['id']}").status_code == 200
+
+
+def test_regression_startup_model_preload_does_not_crash(monkeypatch) -> None:
+    """Issue D: MODEL_PRELOAD_ON_STARTUP=True must not crash with invalid rerank(top_k=1) kwarg."""
+    import asyncio
+    from app.core.config import settings
+    from app.main import app, lifespan
+    from app.services.rag.embeddings import embedding_service
+    from app.services.rag.reranker import reranker_service
+
+    monkeypatch.setattr(settings, "MODEL_PRELOAD_ON_STARTUP", True)
+    monkeypatch.setattr(settings, "RERANKER_ENABLED", True)
+    monkeypatch.setattr(embedding_service, "embed_query", lambda q: [0.1] * 384)
+    # Keep real reranker_service.rerank signature check active (stub only _ensure_loaded/_model)
+    monkeypatch.setattr(reranker_service, "_init_attempted", True)
+    monkeypatch.setattr(reranker_service, "_model", None)
+
+    async def _run() -> None:
+        async with lifespan(app):
+            pass
+
+    asyncio.run(_run())
+

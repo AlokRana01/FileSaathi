@@ -62,7 +62,7 @@ async def lifespan(app: FastAPI):
     if settings.MODEL_PRELOAD_ON_STARTUP:
         embedding_service.embed_query("startup model warmup")
         if settings.RERANKER_ENABLED:
-            reranker_service.rerank("warmup query", [{"id": "0", "text": "warmup", "rrf_score": 1.0}], top_k=1)
+            reranker_service.rerank("warmup query", [{"id": "0", "text": "warmup", "rrf_score": 1.0}])
 
     logger.info(
         f"KNOWVIA backend initialized (env={settings.APP_ENV}, db={active_db_backend}, qdrant={settings.QDRANT_MODE})"

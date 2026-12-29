@@ -1,0 +1,73 @@
+/* FileSaathi Official Dark-Mode Design Tokens
+ * Source: brand/BRAND_GUIDELINES.md
+ * Dark mode only for initial release; RGB triplets enable Tailwind alpha modifiers (e.g. bg-surface/90).
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Core Surfaces */
+  --fs-canvas-rgb: 11 13 18;            /* #0B0D12 Deep Void */
+  --fs-surface-rgb: 13 19 31;           /* #0D131F Midnight Base */
+  --fs-surface-elevated-rgb: 19 27 43;  /* #131B2B Elevated card / popover / input */
+  --fs-surface-subtle-rgb: 25 34 52;    /* #192234 Hover / header / chip fill */
+
+  --fs-canvas: #0b0d12;
+  --fs-surface: #0d131f;
+  --fs-surface-elevated: #131b2b;
+  --fs-surface-subtle: #192234;
+
+  /* Borders */
+  --fs-border: rgba(148, 163, 184, 0.16);
+  --fs-border-strong: rgba(148, 163, 184, 0.28);
+  --fs-border-brand: rgba(94, 234, 212, 0.35);
+
+  /* Text */
+  --fs-text-primary-rgb: 248 250 252;   /* #F8FAFC Off White */
+  --fs-text-secondary-rgb: 203 213 225; /* #CBD5E1 Slate 300 */
+  --fs-text-muted-rgb: 148 163 184;     /* #94A3B8 Slate 400 (AA on dark surfaces) */
+
+  --fs-text-primary: #f8fafc;
+  --fs-text-secondary: #cbd5e1;
+  --fs-text-muted: #94a3b8;
+
+  /* Official FileSaathi Brand Scale */
+  --fs-brand-bright-rgb: 94 234 212;    /* #5EEAD4 Mint Aqua (dark-surface text/highlights) */
+  --fs-brand-rgb: 20 184 166;           /* #14B8A6 Teal Core (borders/icons/accents) */
+  --fs-brand-deep-rgb: 15 118 110;      /* #0F766E Deep Teal (AA solid CTA with white text) */
+  --fs-brand-ink-rgb: 4 47 46;          /* #042F2E Dark ink on Mint Aqua fills */
+
+  --fs-brand-bright: #5eead4;
+  --fs-brand: #14b8a6;
+  --fs-brand-deep: #0f766e;
+  --fs-brand-ink: #042f2e;
+
+  /* Official Insight Spark Accent */
+  --fs-insight-rgb: 251 191 36;         /* #FBBF24 Insight Gold */
+  --fs-insight: #fbbf24;
+
+  /* Semantic Status */
+  --fs-success-rgb: 34 197 94;          /* #22C55E */
+  --fs-warning-rgb: 245 158 11;         /* #F59E0B */
+  --fs-danger-rgb: 244 63 94;           /* #F43F5E */
+
+  --fs-success: #22c55e;
+  --fs-warning: #f59e0b;
+  --fs-danger: #f43f5e;
+
+  /* Typography */
+  --fs-font-display: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+  --fs-font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  /* Radii & Shadows */
+  --fs-radius-sm: 0.375rem;   /* 6px */
+  --fs-radius-md: 0.5rem;     /* 8px */
+  --fs-radius-lg: 0.75rem;    /* 12px */
+  --fs-radius-xl: 1rem;       /* 16px */
+  --fs-shadow-card: 0 4px 24px -12px rgba(0, 0, 0, 0.65);
+  --fs-shadow-elevated: 0 18px 48px rgba(0, 0, 0, 0.55);
+
+  /* Scrollbar */
+  --fs-scroll-thumb: #243047;
+  --fs-scroll-thumb-hover: #334361;
+}

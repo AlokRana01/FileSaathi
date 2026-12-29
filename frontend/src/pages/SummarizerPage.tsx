@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { BookOpen, Cpu, Lightbulb, Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
+import { getSummarizerExportType, type SummarizerTab } from "@/lib/constants";
 import { useAppStore } from "@/store/useAppStore";
 import { Badge, Button, Card, PageHeader, Select, SparkWrapper, Textarea } from "@/components/ui/primitives";
 import { IntelligenceResultPanel } from "@/components/common/IntelligenceResultPanel";
@@ -11,7 +12,7 @@ export const SummarizerPage: React.FC = () => {
   const showToast = useAppStore((s) => s.showToast);
   const consumeHandoffDocumentIds = useAppStore((s) => s.consumeHandoffDocumentIds);
 
-  const [tab, setTab] = useState<"summarize" | "explain" | "extract">("summarize");
+  const [tab, setTab] = useState<SummarizerTab>("summarize");
   const [selectedIds, setSelectedIds] = useState<string[]>(() => consumeHandoffDocumentIds());
   const [summaryMode, setSummaryMode] = useState("executive");
   const [explainMode, setExplainMode] = useState("beginner");
@@ -175,7 +176,7 @@ export const SummarizerPage: React.FC = () => {
       {activeResult && (
         <IntelligenceResultPanel
           result={activeResult}
-          exportType={tab}
+          exportType={getSummarizerExportType(tab)}
           sourceIds={selectedIds}
         />
       )}

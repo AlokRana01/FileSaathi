@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { UploadCloud, Loader2, SlidersHorizontal } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { UPLOAD_ACCEPT_ATTR } from "@/lib/constants";
 import { invalidateDocumentQueries } from "@/lib/queries";
 import { useAppStore } from "@/store/useAppStore";
 import { Select } from "@/components/ui/primitives";
@@ -80,7 +81,7 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ compact = false, onUploa
         multiple
         className="hidden"
         onChange={(e) => void handleFiles(e.target.files)}
-        accept=".pdf,.docx,.doc,.txt,.md,.rtf,.odt,.epub,.csv,.xlsx,.xls,.pptx,.ppt,.json,.xml,.html,.htm,.png,.jpg,.jpeg,.tiff,.tif,.webp"
+        accept={UPLOAD_ACCEPT_ATTR}
       />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start sm:items-center gap-3.5 min-w-0">

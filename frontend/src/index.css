@@ -1,19 +1,46 @@
+@import "./styles/tokens.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Self-hosted Space Grotesk (CSP font-src 'self' compliant) */
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("./assets/fonts/SpaceGrotesk-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("./assets/fonts/SpaceGrotesk-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("./assets/fonts/SpaceGrotesk-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 @layer base {
   html,
   body,
   #root {
-    background-color: #0b0d12;
-    color: #f8fafc;
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background-color: var(--fs-canvas);
+    color: var(--fs-text-primary);
+    font-family: var(--fs-font-sans);
     min-height: 100%;
   }
 
   * {
-    border-color: rgba(148, 163, 184, 0.14);
+    border-color: var(--fs-border);
   }
 
   ::-webkit-scrollbar {
@@ -21,14 +48,14 @@
     height: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: #0b0d12;
+    background: var(--fs-canvas);
   }
   ::-webkit-scrollbar-thumb {
-    background: #273043;
+    background: var(--fs-scroll-thumb);
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #37435d;
+    background: var(--fs-scroll-thumb-hover);
   }
 }
 
@@ -78,4 +105,3 @@
     opacity: 0 !important;
   }
 }
-

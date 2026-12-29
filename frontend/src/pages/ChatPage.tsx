@@ -46,6 +46,7 @@ export const ChatPage: React.FC = () => {
   const attachRef = useRef<HTMLInputElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const streamAbortRef = useRef<AbortController | null>(null);
+  const cancelRenameRef = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -286,12 +287,30 @@ export const ChatPage: React.FC = () => {
                   value={renameText}
                   onChange={(e) => setRenameText(e.target.value)}
                   onBlur={() => {
-                    updateConvMut.mutate({ id: c.id, title: renameText });
+                    if (cancelRenameRef.current) {
+                      cancelRenameRef.current = false;
+                      setRenamingId(null);
+                      return;
+                    }
+                    const trimmed = renameText.trim();
+                    if (trimmed && trimmed !== c.title) {
+                      updateConvMut.mutate({ id: c.id, title: trimmed });
+                    }
                     setRenamingId(null);
                   }}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      updateConvMut.mutate({ id: c.id, title: renameText });
+                    if (e.key === "Escape") {
+                      e.preventDefault();
+                      cancelRenameRef.current = true;
+                      setRenameText(c.title);
+                      setRenamingId(null);
+                    } else if (e.key === "Enter") {
+                      e.preventDefault();
+                      const trimmed = renameText.trim();
+                      if (trimmed && trimmed !== c.title) {
+                        updateConvMut.mutate({ id: c.id, title: trimmed });
+                      }
+                      cancelRenameRef.current = true;
                       setRenamingId(null);
                     }
                   }}
@@ -312,6 +331,7 @@ export const ChatPage: React.FC = () => {
               <div className="ml-2 flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100">
                 <button
                   onClick={() => {
+                    cancelRenameRef.current = false;
                     setRenamingId(c.id);
                     setRenameText(c.title);
                   }}

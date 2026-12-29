@@ -14,7 +14,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, resolveApiUrl } from "@/lib/api";
 import { formatBytes } from "@/lib/utils";
 import { useAppStore } from "@/store/useAppStore";
 import { Badge, Button, Card, Input, PageHeader } from "@/components/ui/primitives";
@@ -104,7 +104,7 @@ export const DocumentViewerPage: React.FC = () => {
                 Summarize
               </Button>
               <a
-                href={contentData?.preview_url}
+                href={resolveApiUrl(contentData?.preview_url || "")}
                 download={activeDoc.filename}
                 className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-700/80 bg-[#1B2230] px-3 text-xs font-medium text-[#F8FAFC] hover:bg-slate-800"
               >

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { AuthUser, Citation } from "@/lib/types";
+import { enqueueToast, removeToast, type ToastMessage, type ToastType } from "@/lib/toastQueue";
 
 interface ViewerTarget {
   documentId: string;
@@ -10,10 +11,22 @@ interface ViewerTarget {
   highlightText?: string;
 }
 
-interface ToastMessage {
-  id: number;
-  text: string;
-  type: "success" | "error" | "info";
+let nextToastSeq = 1;
+const toastTimers = new Map<number, ReturnType<typeof setTimeout>>();
+
+function clearToastTimer(id: number): void {
+  const timer = toastTimers.get(id);
+  if (timer !== undefined) {
+    clearTimeout(timer);
+    toastTimers.delete(id);
+  }
+}
+
+function clearAllToastTimers(): void {
+  for (const timer of toastTimers.values()) {
+    clearTimeout(timer);
+  }
+  toastTimers.clear();
 }
 
 interface AppState {
@@ -37,8 +50,12 @@ interface AppState {
 
   resetSessionState: () => void;
 
+  toasts: ToastMessage[];
+  /** @deprecated Kept synced to the newest toast until AppShell migrates to ToastViewport in Phase 3. */
   toast: ToastMessage | null;
-  showToast: (text: string, type?: "success" | "error" | "info") => void;
+  showToast: (text: string, type?: ToastType) => void;
+  dismissToast: (id: number) => void;
+  clearToasts: () => void;
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -83,20 +100,55 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
   closeViewer: () => set({ viewerTarget: null }),
 
-  resetSessionState: () =>
+  resetSessionState: () => {
+    clearAllToastTimers();
     set({
       user: null,
       activeConversationId: null,
       handoffDocumentIds: [],
       viewerTarget: null,
-    }),
+      toasts: [],
+      toast: null,
+    });
+  },
 
+  toasts: [],
   toast: null,
   showToast: (text, type = "info") => {
-    const id = Date.now();
-    set({ toast: { id, text, type } });
-    setTimeout(() => {
-      set((s) => (s.toast?.id === id ? { toast: null } : s));
-    }, 3500);
+    const id = nextToastSeq;
+    nextToastSeq += 1;
+    const nextItem: ToastMessage = { id, text, type };
+    set((s) => {
+      const nextToasts = enqueueToast(s.toasts, nextItem);
+      // Clean up timers for any oldest toast evicted by queue cap
+      const survivingIds = new Set(nextToasts.map((t) => t.id));
+      for (const existing of s.toasts) {
+        if (!survivingIds.has(existing.id)) {
+          clearToastTimer(existing.id);
+        }
+      }
+      return {
+        toasts: nextToasts,
+        toast: nextToasts[nextToasts.length - 1] ?? null,
+      };
+    });
+    const timer = setTimeout(() => {
+      get().dismissToast(id);
+    }, type === "error" ? 6000 : 4000);
+    toastTimers.set(id, timer);
+  },
+  dismissToast: (id) => {
+    clearToastTimer(id);
+    set((s) => {
+      const nextToasts = removeToast(s.toasts, id);
+      return {
+        toasts: nextToasts,
+        toast: nextToasts[nextToasts.length - 1] ?? null,
+      };
+    });
+  },
+  clearToasts: () => {
+    clearAllToastTimers();
+    set({ toasts: [], toast: null });
   },
 }));

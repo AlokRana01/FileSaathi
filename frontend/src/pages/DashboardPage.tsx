@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { invalidateDocumentQueries } from "@/lib/queries";
+import { persistOnboardingDismissed, readOnboardingDismissed } from "@/lib/storage";
 import { formatBytes, formatDate } from "@/lib/utils";
 import { useAppStore } from "@/store/useAppStore";
 import { Card, Badge, Button, PageHeader, SparkWrapper } from "@/components/ui/primitives";
@@ -26,17 +27,13 @@ import { DocumentTable } from "@/components/documents/DocumentTable";
 import CountUp from "@/components/reactbits/CountUp";
 import AnimatedContent from "@/components/reactbits/AnimatedContent";
 
-const ONBOARDING_KEY = "documind_onboarding_dismissed";
-
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const showToast = useAppStore((s) => s.showToast);
   const setActiveConversationId = useAppStore((s) => s.setActiveConversationId);
 
-  const [dismissedGuide, setDismissedGuide] = useState<boolean>(
-    () => localStorage.getItem(ONBOARDING_KEY) === "true"
-  );
+  const [dismissedGuide, setDismissedGuide] = useState<boolean>(() => readOnboardingDismissed());
   const [forceShowGuide, setForceShowGuide] = useState(false);
   const [loadingSample, setLoadingSample] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
@@ -161,7 +158,7 @@ export const DashboardPage: React.FC = () => {
                 type="button"
                 aria-label="Dismiss welcome guide"
                 onClick={() => {
-                  localStorage.setItem(ONBOARDING_KEY, "true");
+                  persistOnboardingDismissed();
                   setDismissedGuide(true);
                   setForceShowGuide(false);
                 }}

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search, RefreshCw } from "lucide-react";
 import { api } from "@/lib/api";
+import { DOCUMENT_FORMAT_FILTERS } from "@/lib/constants";
 import { invalidateDocumentQueries } from "@/lib/queries";
 import { useAppStore } from "@/store/useAppStore";
 import { Button, Input, PageHeader, Select } from "@/components/ui/primitives";
@@ -81,16 +82,11 @@ export const DocumentsPage: React.FC = () => {
         </div>
         <Select aria-label="Filter by file format" value={fileType} onChange={(e) => setFileType(e.target.value)}>
           <option value="">All Formats</option>
-          <option value="pdf">PDF</option>
-          <option value="docx">Word (DOCX)</option>
-          <option value="xlsx">Excel (XLSX)</option>
-          <option value="csv">Spreadsheet (CSV)</option>
-          <option value="pptx">Slides (PPTX)</option>
-          <option value="md">Markdown</option>
-          <option value="txt">Plain Text</option>
-          <option value="html">Web Page (HTML)</option>
-          <option value="json">JSON Data</option>
-          <option value="png">Images</option>
+          {DOCUMENT_FORMAT_FILTERS.map((fmt) => (
+            <option key={fmt.value} value={fmt.value}>
+              {fmt.label}
+            </option>
+          ))}
         </Select>
         <Select aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
           <option value="">All Statuses</option>

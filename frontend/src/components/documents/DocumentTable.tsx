@@ -43,7 +43,6 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
   onToggleSelect,
 }) => {
   const navigate = useNavigate();
-  const openViewer = useAppStore((s) => s.openViewer);
   const setSelectedDocumentIds = useAppStore((s) => s.setSelectedDocumentIds);
 
   const renderStatus = (doc: DocumentItem) => {
@@ -159,7 +158,7 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
           <Card key={`m-${doc.id}`} className="p-4 space-y-3">
             <div className="flex items-start justify-between gap-2">
               <button
-                onClick={() => openViewer({ documentId: doc.id })}
+                onClick={() => navigate(`/viewer/${doc.id}`)}
                 className="min-w-0 flex-1 truncate text-left text-sm font-medium text-[#F8FAFC] hover:text-[#6366F1]"
               >
                 {doc.filename}
@@ -210,6 +209,7 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
                     <td className="px-4 py-3">
                       <input
                         type="checkbox"
+                        aria-label={`Select ${doc.filename}`}
                         checked={isSelected}
                         onChange={() => onToggleSelect?.(doc.id)}
                         className="h-4 w-4 rounded border-slate-700 bg-[#0B0D12] accent-[#6366F1]"
@@ -218,7 +218,7 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
                   )}
                   <td className="px-4 py-3 font-medium text-[#F8FAFC] max-w-[190px] lg:max-w-[240px] xl:max-w-[280px]">
                     <button
-                      onClick={() => openViewer({ documentId: doc.id })}
+                      onClick={() => navigate(`/viewer/${doc.id}`)}
                       className="block w-full truncate text-left hover:text-[#6366F1] transition-colors"
                       title={doc.filename}
                     >

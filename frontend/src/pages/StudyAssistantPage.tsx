@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { GraduationCap, Loader2 } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
 import { Button, Card, Input, PageHeader, Select, SparkWrapper } from "@/components/ui/primitives";
@@ -45,13 +45,13 @@ export const StudyAssistantPage: React.FC = () => {
         description="Turn your documents into exam notes, practice quizzes, flashcards, and quick revision sheets."
       />
 
-      <Card className="p-5 space-y-4">
+      <Card className="space-y-4 p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-xs font-medium uppercase tracking-wider text-[#94A3B8]">
+          <div className="fs-eyebrow text-text-muted">
             Choose Documents to Study From ({selectedIds.length} chosen)
           </div>
           {docs.length > 0 && selectedIds.length === 0 && (
-            <span className="text-xs text-amber-300">Select at least 1 document below</span>
+            <span className="text-xs text-warning-text">Select at least 1 document below</span>
           )}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -60,23 +60,24 @@ export const StudyAssistantPage: React.FC = () => {
             return (
               <button
                 key={d.id}
+                type="button"
                 onClick={() => toggle(d.id)}
-                className={`max-w-full truncate rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`max-w-full truncate rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright ${
                   checked
-                    ? "border-[#6366F1] bg-[#6366F1]/15 text-[#F8FAFC]"
-                    : "border-slate-800 bg-[#0B0D12] text-[#94A3B8] hover:border-slate-700"
+                    ? "border-brand/60 bg-brand/15 text-text-primary"
+                    : "border-subtle bg-canvas text-text-muted hover:border-strong hover:text-text-primary"
                 }`}
               >
                 {d.filename}
               </button>
             );
           })}
-          {docs.length === 0 && <span className="text-sm text-[#94A3B8]">No indexed documents available.</span>}
+          {docs.length === 0 && <span className="text-sm text-text-muted">No indexed documents available.</span>}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <div>
-            <label htmlFor="study-mode" className="mb-1 block text-xs text-[#94A3B8]">Output Format</label>
+        <div className="fs-grid">
+          <div className="col-span-full sm:col-span-4 lg:col-span-3">
+            <label htmlFor="study-mode" className="fs-label mb-1 block text-text-muted">Output Format</label>
             <Select id="study-mode" className="w-full" value={mode} onChange={(e) => setMode(e.target.value)}>
               <option value="exam_notes">Exam-Oriented Notes</option>
               <option value="mcq">Multiple Choice Questions (MCQs)</option>
@@ -84,13 +85,13 @@ export const StudyAssistantPage: React.FC = () => {
               <option value="short_qa">Short-Answer Questions</option>
               <option value="long_qa">Long-Answer Questions</option>
               <option value="practice_test">Practice Test</option>
-              <option value="topics">Important Topics & Explanations</option>
+              <option value="topics">Important Topics &amp; Explanations</option>
               <option value="revision">Revision Summary</option>
             </Select>
           </div>
 
-          <div>
-            <label htmlFor="study-difficulty" className="mb-1 block text-xs text-[#94A3B8]">Difficulty</label>
+          <div className="col-span-full sm:col-span-4 lg:col-span-3">
+            <label htmlFor="study-difficulty" className="fs-label mb-1 block text-text-muted">Difficulty</label>
             <Select id="study-difficulty" className="w-full" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
               <option value="beginner">Beginner</option>
               <option value="intermediate">Intermediate</option>
@@ -98,8 +99,8 @@ export const StudyAssistantPage: React.FC = () => {
             </Select>
           </div>
 
-          <div>
-            <label htmlFor="study-length" className="mb-1 block text-xs text-[#94A3B8]">Answer Length</label>
+          <div className="col-span-full sm:col-span-4 lg:col-span-3">
+            <label htmlFor="study-length" className="fs-label mb-1 block text-text-muted">Answer Length</label>
             <Select id="study-length" className="w-full" value={answerLength} onChange={(e) => setAnswerLength(e.target.value)}>
               <option value="short">Short</option>
               <option value="medium">Medium</option>
@@ -107,8 +108,8 @@ export const StudyAssistantPage: React.FC = () => {
             </Select>
           </div>
 
-          <div>
-            <label htmlFor="study-count" className="mb-1 block text-xs text-[#94A3B8]">Item Count (1-20)</label>
+          <div className="col-span-full sm:col-span-4 lg:col-span-3">
+            <label htmlFor="study-count" className="fs-label mb-1 block text-text-muted">Item Count (1-20)</label>
             <Input
               id="study-count"
               type="number"
@@ -124,9 +125,10 @@ export const StudyAssistantPage: React.FC = () => {
           <SparkWrapper disabled={selectedIds.length === 0 || studyMut.isPending}>
             <Button
               disabled={selectedIds.length === 0 || studyMut.isPending}
+              loading={studyMut.isPending}
               onClick={() => studyMut.mutate()}
             >
-              {studyMut.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <GraduationCap className="h-4 w-4" />}
+              {!studyMut.isPending && <GraduationCap className="h-4 w-4" aria-hidden="true" />}
               Generate Study Set
             </Button>
           </SparkWrapper>

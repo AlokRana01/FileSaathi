@@ -5,6 +5,10 @@ import { api, setUnauthorizedHandler } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
 import { AppShell } from "@/components/layout/AppShell";
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
+import { DevGridOverlay } from "@/components/dev/DevGridOverlay";
+import { GlobalButtonRipple } from "@/components/ui/GlobalButtonRipple";
+import { BlurFade } from "@/components/ui/blur-fade";
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { AuthPage } from "@/pages/AuthPage";
 
 const DashboardPage = lazy(() => import("@/pages/DashboardPage").then((m) => ({ default: m.DashboardPage })));
@@ -47,9 +51,19 @@ function RouteTitleUpdater() {
 
 function PageLoader() {
   return (
-    <div className="flex min-h-[240px] items-center justify-center text-sm text-[#94A3B8]">
+    <div className="flex min-h-[240px] items-center justify-center text-sm text-text-muted">
       Loading workspace view...
     </div>
+  );
+}
+
+/** Re-triggers Magic UI BlurFade on initial open, reload, and every route change. */
+function RouteBlurFade({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  return (
+    <BlurFade key={pathname} duration={0.38} offset={8} direction="up" blur="5px">
+      {children}
+    </BlurFade>
   );
 }
 
@@ -103,7 +117,7 @@ function AppContent() {
 
   if (!authChecked) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0B0D12] text-sm text-[#94A3B8]">
+      <div className="flex min-h-screen items-center justify-center bg-canvas text-sm text-text-muted">
         Initializing FileSaathi workspace...
       </div>
     );
@@ -123,19 +137,21 @@ function AppContent() {
       <AppShell>
         <ErrorBoundary>
           <Suspense fallback={<PageLoader />}>
-            <Routes>
-              <Route path="/" element={<DashboardPage />} />
-              <Route path="/documents" element={<DocumentsPage />} />
-              <Route path="/viewer" element={<DocumentViewerPage />} />
-              <Route path="/viewer/:documentId" element={<DocumentViewerPage />} />
-              <Route path="/chat" element={<ChatPage />} />
-              <Route path="/compare" element={<ComparePage />} />
-              <Route path="/summarizer" element={<SummarizerPage />} />
-              <Route path="/study" element={<StudyAssistantPage />} />
-              <Route path="/analytics" element={<AnalyticsPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+            <RouteBlurFade>
+              <Routes>
+                <Route path="/" element={<DashboardPage />} />
+                <Route path="/documents" element={<DocumentsPage />} />
+                <Route path="/viewer" element={<DocumentViewerPage />} />
+                <Route path="/viewer/:documentId" element={<DocumentViewerPage />} />
+                <Route path="/chat" element={<ChatPage />} />
+                <Route path="/compare" element={<ComparePage />} />
+                <Route path="/summarizer" element={<SummarizerPage />} />
+                <Route path="/study" element={<StudyAssistantPage />} />
+                <Route path="/analytics" element={<AnalyticsPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </RouteBlurFade>
           </Suspense>
         </ErrorBoundary>
       </AppShell>
@@ -145,9 +161,13 @@ function AppContent() {
 
 export function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AppContent />
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <GlobalButtonRipple />
+        <AppContent />
+        {import.meta.env.DEV && <DevGridOverlay />}
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
 

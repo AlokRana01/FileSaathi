@@ -113,9 +113,9 @@ export const Dropdown: React.FC<DropdownProps> = ({
         onClick={() => setOpen((v) => !v)}
         onKeyDown={handleTriggerKeyDown}
         className={cn(
-          "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-strong bg-surface-elevated px-3 text-xs font-medium text-text-primary transition-colors",
-          "hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
-          "disabled:pointer-events-none disabled:opacity-50",
+          "fs-press inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-strong bg-surface-elevated px-3 text-xs font-medium text-text-primary",
+          "hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
+          "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45",
           triggerClassName
         )}
       >
@@ -158,12 +158,12 @@ export const Dropdown: React.FC<DropdownProps> = ({
                   item.onSelect();
                 }}
                 className={cn(
-                  "flex min-h-[36px] w-full items-center gap-2 rounded-lg px-3 text-left text-xs font-medium transition-colors",
+                  "fs-press flex min-h-[36px] w-full items-center gap-2 rounded-lg px-3 text-left text-xs font-medium",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright",
                   "disabled:pointer-events-none disabled:opacity-45",
                   item.tone === "danger"
-                    ? "text-rose-300 hover:bg-danger/15"
-                    : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
+                    ? "text-danger-text hover:bg-danger/15"
+                    : "text-text-secondary hover:bg-surface-hover hover:text-text-primary"
                 )}
               >
                 {item.icon && <span className="shrink-0" aria-hidden="true">{item.icon}</span>}

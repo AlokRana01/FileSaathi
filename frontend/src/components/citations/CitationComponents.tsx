@@ -19,7 +19,7 @@ const STATUS_META: Record<
     tone: "success",
     icon: <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />,
     chipBorder: "border-success/40 hover:border-brand-bright",
-    textClass: "text-emerald-300",
+    textClass: "text-success-text",
   },
   not_checked: {
     label: "Not checked",
@@ -33,14 +33,14 @@ const STATUS_META: Record<
     tone: "warning",
     icon: <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />,
     chipBorder: "border-warning/45 hover:border-warning",
-    textClass: "text-amber-300",
+    textClass: "text-warning-text",
   },
   contradicted: {
     label: "Contradicted",
     tone: "danger",
     icon: <XCircle className="h-3 w-3 shrink-0" aria-hidden="true" />,
     chipBorder: "border-danger/45 hover:border-danger",
-    textClass: "text-rose-300",
+    textClass: "text-danger-text",
   },
 };
 
@@ -85,14 +85,14 @@ export const CitationTag: React.FC<{
     title={`Open source: ${citation.citation_label}`}
     aria-label={`Citation ${citation.citation_tag}: ${citation.citation_label}`}
     className={cn(
-      "mx-0.5 inline-flex items-center gap-1 rounded border border-insight/40 bg-insight/15 px-1.5 py-0.5 text-xs font-medium text-insight transition-colors",
+      "group fs-press mx-0.5 inline-flex items-center gap-1 whitespace-nowrap rounded border border-insight/40 bg-insight/15 px-1.5 py-0.5 text-xs font-medium text-insight",
       "hover:bg-insight/25 hover:border-insight/70",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright focus-visible:ring-offset-1 focus-visible:ring-offset-canvas",
       className
     )}
   >
     {citation.citation_tag}
-    <ExternalLink className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+    <ExternalLink className="fs-ext-shift h-2.5 w-2.5 shrink-0" aria-hidden="true" />
   </button>
 );
 
@@ -109,7 +109,7 @@ export const CitationChip: React.FC<{
       onClick={() => onOpen(citation)}
       title={citation.verification_reason || meta.label}
       className={cn(
-        "inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-md border bg-surface-elevated px-2.5 py-1 text-xs text-text-primary transition-colors",
+        "fs-press inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-md border bg-surface-elevated px-2.5 py-1 text-xs text-text-primary hover:bg-surface-hover",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright",
         meta.chipBorder
       )}
@@ -137,8 +137,8 @@ export const SourceQuoteCard: React.FC<{
       type="button"
       onClick={() => onOpen(citation)}
       className={cn(
-        "w-full rounded-xl border border-subtle bg-canvas p-3 text-left text-xs transition-colors",
-        "hover:border-brand/55 hover:bg-surface-elevated/60",
+        "fs-press w-full rounded-xl border border-subtle bg-canvas p-3 text-left text-xs",
+        "hover:border-brand/55 hover:bg-surface-hover/70",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright",
         className
       )}

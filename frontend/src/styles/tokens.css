@@ -1,31 +1,117 @@
-/* FileSaathi Official Dark-Mode Design Tokens
- * Source: brand/BRAND_GUIDELINES.md
- * Dark mode only for initial release; RGB triplets enable Tailwind alpha modifiers (e.g. bg-surface/90).
- */
-
+/* FileSaathi Shared Design Tokens (Theme-Independent Layout, Type, Spacing, Motion) */
 :root {
+  /* Typography Families */
+  --fs-font-display: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+  --fs-font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  /* Interaction Timing & Easing */
+  --fs-duration-fast: 140ms;
+  --fs-duration-base: 190ms;
+  --fs-duration-slow: 250ms;
+  --fs-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Typography Scale (rem + fluid clamp() headings) */
+  --fs-text-display: clamp(1.875rem, 1.5rem + 1.6vw, 2.5rem); /* 30px -> 40px */
+  --fs-text-h1: clamp(1.5rem, 1.32rem + 0.75vw, 1.875rem);    /* 24px -> 30px */
+  --fs-text-h2: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);   /* 18px -> 20px */
+  --fs-text-h3: 1rem;                                         /* 16px */
+  --fs-text-body: 0.875rem;                                   /* 14px */
+  --fs-text-prose: 0.9375rem;                                 /* 15px */
+  --fs-text-small: 0.8125rem;                                 /* 13px */
+  --fs-text-caption: 0.75rem;                                 /* 12px */
+  --fs-text-label: 0.75rem;                                   /* 12px */
+
+  /* Line Heights */
+  --fs-lh-display: 1.12;
+  --fs-lh-h1: 1.2;
+  --fs-lh-h2: 1.3;
+  --fs-lh-h3: 1.35;
+  --fs-lh-body: 1.55;
+  --fs-lh-prose: 1.65;
+  --fs-lh-small: 1.5;
+  --fs-lh-caption: 1.4;
+  --fs-lh-label: 1.35;
+
+  /* Letter Spacing */
+  --fs-ls-display: -0.025em;
+  --fs-ls-h1: -0.02em;
+  --fs-ls-h2: -0.015em;
+  --fs-ls-h3: -0.01em;
+  --fs-ls-label: 0.01em;
+  --fs-ls-eyebrow: 0.08em;
+
+  /* Radii */
+  --fs-radius-sm: 0.375rem;   /* 6px */
+  --fs-radius-md: 0.5rem;     /* 8px */
+  --fs-radius-lg: 0.75rem;    /* 12px */
+  --fs-radius-xl: 1rem;       /* 16px */
+
+  /* Standardized Spacing Scale (4, 8, 16, 24, 48, 96) */
+  --fs-space-1: 0.25rem;   /* 4px */
+  --fs-space-2: 0.5rem;    /* 8px */
+  --fs-space-3: 1rem;      /* 16px */
+  --fs-space-4: 1.5rem;    /* 24px */
+  --fs-space-5: 3rem;      /* 48px */
+  --fs-space-6: 6rem;      /* 96px */
+
+  /* Responsive Grid System (Mobile-first: 4-col -> 8-col -> 12-col) */
+  --fs-grid-max-width: 1440px;
+  --fs-grid-cols: 4;
+  --fs-grid-margin: 20px;
+  --fs-grid-gutter: 16px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --fs-grid-cols: 8;
+    --fs-grid-margin: 24px;
+    --fs-grid-gutter: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --fs-grid-cols: 12;
+    --fs-grid-margin: 72px;
+    --fs-grid-gutter: 24px;
+  }
+}
+
+/* FileSaathi Official Dark-Mode Color Tokens
+ * Source: brand/BRAND_GUIDELINES.md
+ * RGB triplets enable Tailwind alpha modifiers (e.g. bg-surface/90).
+ */
+:root,
+html.dark {
   color-scheme: dark;
 
-  /* Core Surfaces */
+  /* Core Surfaces (dark void + cool teal-undertone neutrals) */
   --fs-canvas-rgb: 11 13 18;            /* #0B0D12 Deep Void */
   --fs-surface-rgb: 13 19 31;           /* #0D131F Midnight Base */
   --fs-surface-elevated-rgb: 19 27 43;  /* #131B2B Elevated card / popover / input */
-  --fs-surface-subtle-rgb: 25 34 52;    /* #192234 Hover / header / chip fill */
+  --fs-surface-subtle-rgb: 25 34 52;    /* #192234 Header / chip / secondary fill */
+  --fs-surface-hover-rgb: 27 41 56;     /* #1B2938 Interactive hover (subtle teal undertone) */
 
   --fs-canvas: #0b0d12;
   --fs-surface: #0d131f;
   --fs-surface-elevated: #131b2b;
   --fs-surface-subtle: #192234;
+  --fs-surface-hover: #1b2938;
+  --fs-backdrop: rgba(11, 13, 18, 0.8);
 
-  /* Borders */
+  /* Ripple default for standalone buttons */
+  --fs-ripple-default: rgba(94, 234, 212, 0.34);
+
+  /* Borders (strong >= 3.01:1 vs canvas/surface/elevated for WCAG 1.4.11 non-text UI contrast) */
   --fs-border: rgba(148, 163, 184, 0.16);
-  --fs-border-strong: rgba(148, 163, 184, 0.28);
-  --fs-border-brand: rgba(94, 234, 212, 0.35);
+  --fs-border-strong: rgba(148, 163, 184, 0.56);
+  --fs-border-brand: rgba(94, 234, 212, 0.42);
+  --fs-focus-ring: #5eead4;
 
   /* Text */
   --fs-text-primary-rgb: 248 250 252;   /* #F8FAFC Off White */
   --fs-text-secondary-rgb: 203 213 225; /* #CBD5E1 Slate 300 */
-  --fs-text-muted-rgb: 148 163 184;     /* #94A3B8 Slate 400 (AA on dark surfaces) */
+  --fs-text-muted-rgb: 148 163 184;     /* #94A3B8 Slate 400 (AA/AAA on dark surfaces) */
 
   --fs-text-primary: #f8fafc;
   --fs-text-secondary: #cbd5e1;
@@ -35,39 +121,123 @@
   --fs-brand-bright-rgb: 94 234 212;    /* #5EEAD4 Mint Aqua (dark-surface text/highlights) */
   --fs-brand-rgb: 20 184 166;           /* #14B8A6 Teal Core (borders/icons/accents) */
   --fs-brand-deep-rgb: 15 118 110;      /* #0F766E Deep Teal (AA solid CTA with white text) */
+  --fs-brand-deep-hover-rgb: 13 107 99; /* #0D6B63 Deep Teal Hover */
   --fs-brand-ink-rgb: 4 47 46;          /* #042F2E Dark ink on Mint Aqua fills */
 
   --fs-brand-bright: #5eead4;
   --fs-brand: #14b8a6;
   --fs-brand-deep: #0f766e;
+  --fs-brand-deep-hover: #0d6b63;
   --fs-brand-ink: #042f2e;
 
   /* Official Insight Spark Accent */
   --fs-insight-rgb: 251 191 36;         /* #FBBF24 Insight Gold */
   --fs-insight: #fbbf24;
 
-  /* Semantic Status */
+  /* Semantic Status (accents + WCAG AAA dark-mode text tokens) */
   --fs-success-rgb: 34 197 94;          /* #22C55E */
+  --fs-success-text-rgb: 110 231 183;   /* #6EE7B7 */
   --fs-warning-rgb: 245 158 11;         /* #F59E0B */
+  --fs-warning-text-rgb: 252 211 77;    /* #FCD34D */
   --fs-danger-rgb: 244 63 94;           /* #F43F5E */
+  --fs-danger-text-rgb: 253 164 175;    /* #FDA4AF */
+  --fs-info-rgb: 56 189 248;            /* #38BDF8 */
+  --fs-info-text-rgb: 125 211 252;      /* #7DD3FC */
 
   --fs-success: #22c55e;
+  --fs-success-text: #6ee7b7;
   --fs-warning: #f59e0b;
+  --fs-warning-text: #fcd34d;
   --fs-danger: #f43f5e;
+  --fs-danger-text: #fda4af;
+  --fs-info: #38bdf8;
+  --fs-info-text: #7dd3fc;
 
-  /* Typography */
-  --fs-font-display: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
-  --fs-font-sans: "Inter", system-ui, -apple-system, sans-serif;
-
-  /* Radii & Shadows */
-  --fs-radius-sm: 0.375rem;   /* 6px */
-  --fs-radius-md: 0.5rem;     /* 8px */
-  --fs-radius-lg: 0.75rem;    /* 12px */
-  --fs-radius-xl: 1rem;       /* 16px */
+  /* Shadows */
   --fs-shadow-card: 0 4px 24px -12px rgba(0, 0, 0, 0.65);
   --fs-shadow-elevated: 0 18px 48px rgba(0, 0, 0, 0.55);
 
   /* Scrollbar */
   --fs-scroll-thumb: #243047;
   --fs-scroll-thumb-hover: #334361;
+}
+
+/* FileSaathi Light Theme — clean neutral SaaS surfaces with WCAG AA+ teal & gold accents */
+html.light,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Core Surfaces */
+  --fs-canvas-rgb: 244 247 250;          /* #F4F7FA Soft cool canvas */
+  --fs-surface-rgb: 255 255 255;         /* #FFFFFF Crisp card surface */
+  --fs-surface-elevated-rgb: 255 255 255;/* #FFFFFF Popover / modal / input */
+  --fs-surface-subtle-rgb: 238 242 246;  /* #EEF2F6 Chip / secondary fill */
+  --fs-surface-hover-rgb: 226 236 242;   /* #E2ECF2 Subtle teal-tinted hover */
+
+  --fs-canvas: #f4f7fa;
+  --fs-surface: #ffffff;
+  --fs-surface-elevated: #ffffff;
+  --fs-surface-subtle: #eef2f6;
+  --fs-surface-hover: #e2ecf2;
+  --fs-backdrop: rgba(15, 23, 42, 0.42);
+  --fs-ripple-default: rgba(13, 148, 136, 0.22);
+
+  /* Borders */
+  --fs-border: rgba(15, 23, 42, 0.11);
+  --fs-border-strong: rgba(15, 23, 42, 0.34);
+  --fs-border-brand: rgba(13, 148, 136, 0.40);
+  --fs-focus-ring: #0d9488;
+
+  /* Text (WCAG AA/AAA on #FFFFFF and #F4F7FA) */
+  --fs-text-primary-rgb: 15 23 42;       /* #0F172A Slate 900 */
+  --fs-text-secondary-rgb: 51 65 85;     /* #334155 Slate 700 */
+  --fs-text-muted-rgb: 71 85 105;        /* #475569 Slate 600 */
+
+  --fs-text-primary: #0f172a;
+  --fs-text-secondary: #334155;
+  --fs-text-muted: #475569;
+
+  /* Brand Scale tuned for light-surface contrast */
+  --fs-brand-bright-rgb: 15 118 110;     /* #0F766E Deep Teal (AA+ text on white) */
+  --fs-brand-rgb: 13 148 136;            /* #0D9488 Teal 600 */
+  --fs-brand-deep-rgb: 15 118 110;       /* #0F766E Deep Teal CTA (white ink) */
+  --fs-brand-deep-hover-rgb: 17 94 89;   /* #115E59 Darker Teal Hover */
+  --fs-brand-ink-rgb: 255 255 255;       /* #FFFFFF */
+
+  --fs-brand-bright: #0f766e;
+  --fs-brand: #0d9488;
+  --fs-brand-deep: #0f766e;
+  --fs-brand-deep-hover: #115e59;
+  --fs-brand-ink: #ffffff;
+
+  /* Insight Gold tuned for light-surface contrast (~5.0:1 on white) */
+  --fs-insight-rgb: 180 83 9;            /* #B45309 Amber 700 */
+  --fs-insight: #b45309;
+
+  /* Semantic Status */
+  --fs-success-rgb: 22 163 74;           /* #16A34A */
+  --fs-success-text-rgb: 4 120 87;       /* #047857 */
+  --fs-warning-rgb: 217 119 6;           /* #D97706 */
+  --fs-warning-text-rgb: 180 83 9;       /* #B45309 */
+  --fs-danger-rgb: 225 29 72;            /* #E11D48 */
+  --fs-danger-text-rgb: 190 18 60;       /* #BE123C */
+  --fs-info-rgb: 2 132 199;              /* #0284C7 */
+  --fs-info-text-rgb: 3 105 161;         /* #0369A1 */
+
+  --fs-success: #16a34a;
+  --fs-success-text: #047857;
+  --fs-warning: #d97706;
+  --fs-warning-text: #b45309;
+  --fs-danger: #e11d48;
+  --fs-danger-text: #be123c;
+  --fs-info: #0284c7;
+  --fs-info-text: #0369a1;
+
+  /* Restrained light shadows */
+  --fs-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -16px rgba(15, 23, 42, 0.14);
+  --fs-shadow-elevated: 0 4px 12px rgba(15, 23, 42, 0.06), 0 20px 44px -18px rgba(15, 23, 42, 0.18);
+
+  /* Light Scrollbar */
+  --fs-scroll-thumb: #cbd5e1;
+  --fs-scroll-thumb-hover: #94a3b8;
 }

@@ -2,10 +2,12 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronDown, LogOut, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, ChevronDown, Files, FileText, GraduationCap, LogOut, SlidersHorizontal } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { FileSaathiLogoHorizontal } from "@/components/brand/FileSaathiBrandMarks";
+import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import { useAppStore } from "@/store/useAppStore";
 import {
   getActiveNavKey,
@@ -14,7 +16,14 @@ import {
   PRIMARY_NAV_ITEMS,
   SETTINGS_NAV_ITEM,
   TOOLS_MENU_ITEMS,
+  type ToolIconKey,
 } from "./navConfig";
+
+const TOOL_ICONS: Record<ToolIconKey, React.ElementType> = {
+  "file-text": FileText,
+  files: Files,
+  "graduation-cap": GraduationCap,
+};
 
 type OpenMenu = "tools" | "account" | null;
 
@@ -50,7 +59,7 @@ function useClickRipple() {
     <span
       key={ripple.id}
       aria-hidden="true"
-      className="nav-ripple pointer-events-none absolute rounded-full bg-white/30"
+      className="nav-ripple pointer-events-none absolute rounded-full bg-brand-bright/25"
       style={{
         left: `${ripple.x}px`,
         top: `${ripple.y}px`,
@@ -84,8 +93,8 @@ const PillNavLink: React.FC<PillLinkProps> = ({ to, label, active, onNavigate })
       }}
       className={cn(
         "floating-nav-item group relative inline-flex min-h-[44px] shrink-0 items-center justify-center overflow-hidden rounded-full px-4 text-sm font-medium whitespace-nowrap select-none",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#818CF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#10141F]",
-        active ? "text-[#F8FAFC]" : "text-[#CBD5E1] hover:text-[#F8FAFC]"
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+        active ? "text-white" : "text-text-secondary hover:text-text-primary"
       )}
     >
       {active && (
@@ -93,12 +102,12 @@ const PillNavLink: React.FC<PillLinkProps> = ({ to, label, active, onNavigate })
           layoutId="floating-nav-active-pill"
           transition={{ duration: 0.22, ease: EASE_OUT }}
           aria-hidden="true"
-          className="absolute inset-0 rounded-full bg-[#3A3D6E]/80"
+          className="absolute inset-0 rounded-full border border-brand-bright/30 bg-brand-deep/85"
         />
       )}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-full bg-white/[0.08] opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+        className="pointer-events-none absolute inset-0 rounded-full bg-text-primary/[0.08] opacity-0 transition-opacity duration-150 group-hover:opacity-100"
       />
       {rippleEl}
       <span className="relative z-10">{label}</span>
@@ -111,6 +120,7 @@ export const FloatingNavbar: React.FC = () => {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const user = useAppStore((s) => s.user);
+  const { theme, setTheme } = useTheme();
   const resetSessionState = useAppStore((s) => s.resetSessionState);
   const showToast = useAppStore((s) => s.showToast);
 
@@ -281,15 +291,15 @@ export const FloatingNavbar: React.FC = () => {
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.22, ease: EASE_OUT }}
-        className="pointer-events-auto relative flex items-center gap-1 rounded-full border border-slate-700/70 bg-[#10141F]/90 px-3 py-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.5)] backdrop-blur-md"
+        className="pointer-events-auto relative flex items-center gap-1 rounded-full border border-strong/70 bg-surface/90 px-3 py-1.5 shadow-elevated backdrop-blur-md"
       >
         {/* Brand Logo */}
         <Link
           to="/"
           aria-label="FileSaathi Home"
-          className="floating-nav-item inline-flex min-h-[44px] shrink-0 items-center rounded-full px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#818CF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#10141F]"
+          className="floating-nav-item inline-flex min-h-[44px] shrink-0 items-center rounded-full px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
         >
-          <FileSaathiLogoHorizontal variant="dark" height={26} />
+          <FileSaathiLogoHorizontal variant={theme} height={26} />
         </Link>
 
         {/* Primary Links */}
@@ -324,20 +334,22 @@ export const FloatingNavbar: React.FC = () => {
             onClick={(e) => {
               toolsRipple(e);
               clearToolsCloseTimer();
-              if (openMenu === "tools" && toolsOpenedByHoverRef.current) {
+              if (toolsOpenedByHoverRef.current) {
                 toolsOpenedByHoverRef.current = false;
+                setOpenMenu("tools");
                 return;
               }
-              toolsOpenedByHoverRef.current = false;
               setOpenMenu((prev) => (prev === "tools" ? null : "tools"));
             }}
             onKeyDown={(e) => handleTriggerKeyDown("tools", e)}
             className={cn(
               "floating-nav-item group relative inline-flex min-h-[44px] shrink-0 items-center gap-1.5 overflow-hidden rounded-full px-4 text-sm font-medium whitespace-nowrap select-none",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#818CF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#10141F]",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
               toolsActive || openMenu === "tools"
-                ? "text-[#F8FAFC]"
-                : "text-[#CBD5E1] hover:text-[#F8FAFC]"
+                ? toolsActive
+                  ? "text-white"
+                  : "text-text-primary"
+                : "text-text-secondary hover:text-text-primary"
             )}
           >
             {toolsActive && (
@@ -345,12 +357,12 @@ export const FloatingNavbar: React.FC = () => {
                 layoutId="floating-nav-active-pill"
                 transition={{ duration: 0.22, ease: EASE_OUT }}
                 aria-hidden="true"
-                className="absolute inset-0 rounded-full bg-[#3A3D6E]/80"
+                className="absolute inset-0 rounded-full border border-brand-bright/30 bg-brand-deep/85"
               />
             )}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-full bg-white/[0.08] opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+              className="pointer-events-none absolute inset-0 rounded-full bg-text-primary/[0.08] opacity-0 transition-opacity duration-150 group-hover:opacity-100"
             />
             {toolsRippleEl}
             <span className="relative z-10">Tools</span>
@@ -365,53 +377,98 @@ export const FloatingNavbar: React.FC = () => {
 
           <AnimatePresence>
             {openMenu === "tools" && (
-              <motion.div
-                ref={toolsMenuRef}
-                id={toolsMenuId}
-                role="menu"
-                aria-label="Tools menu"
-                onKeyDown={(e) => handleMenuKeyDown("tools", e)}
-                initial={{ opacity: 0, y: -6, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -6, scale: 0.96 }}
-                transition={{ duration: 0.18, ease: EASE_OUT }}
-                style={{ transformOrigin: "top left" }}
-                className="absolute left-0 top-[calc(100%+12px)] z-40 min-w-[220px] rounded-2xl border border-slate-700/70 bg-[#141926]/95 p-2 shadow-[0_18px_48px_rgba(0,0,0,0.55)] backdrop-blur-md before:absolute before:-top-3 before:inset-x-0 before:h-3 before:content-['']"
-              >
-                {TOOLS_MENU_ITEMS.map((item, idx) => {
-                  const itemActive =
-                    pathname === item.to || pathname.startsWith(`${item.to}/`);
-                  return (
-                    <motion.div
-                      key={item.to}
-                      initial={{ opacity: 0, y: -4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -2 }}
-                      transition={{
-                        duration: 0.16,
-                        delay: idx * 0.03,
-                        ease: EASE_OUT,
-                      }}
-                    >
-                      <Link
-                        to={item.to}
-                        role="menuitem"
-                        aria-current={itemActive ? "page" : undefined}
-                        onClick={() => setOpenMenu(null)}
-                        className={cn(
-                          "floating-nav-item flex min-h-[44px] w-full items-center rounded-xl px-4 text-sm font-medium transition-colors",
-                          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#818CF8]",
-                          itemActive
-                            ? "bg-[#3A3D6E]/75 text-[#F8FAFC]"
-                            : "text-[#CBD5E1] hover:bg-white/[0.08] hover:text-[#F8FAFC]"
-                        )}
-                      >
-                        {item.label}
-                      </Link>
-                    </motion.div>
-                  );
-                })}
-              </motion.div>
+              <div className="pointer-events-none fixed inset-x-0 top-[76px] z-40 hidden justify-center px-4 lg:absolute lg:inset-x-auto lg:left-1/2 lg:top-[calc(100%+12px)] lg:flex lg:-translate-x-1/2 lg:px-0">
+                <motion.div
+                  ref={toolsMenuRef}
+                  id={toolsMenuId}
+                  role="menu"
+                  aria-label="Tools mega menu"
+                  onKeyDown={(e) => handleMenuKeyDown("tools", e)}
+                  initial={{ opacity: 0, y: -6, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                  transition={{ duration: 0.18, ease: EASE_OUT }}
+                  style={{ transformOrigin: "top center" }}
+                  className="pointer-events-auto relative w-[520px] max-w-[calc(100vw-2rem)] rounded-2xl border border-strong bg-surface-elevated/95 p-3 shadow-elevated backdrop-blur-md before:absolute before:-top-3 before:inset-x-0 before:h-3 before:content-['']"
+                >
+                  <div className="mb-2.5 flex items-center justify-between px-1">
+                    <span className="fs-eyebrow text-text-muted">Document Tools</span>
+                    <span className="fs-caption text-text-muted">3 AI workflows</span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {TOOLS_MENU_ITEMS.map((item, idx) => {
+                      const itemActive =
+                        pathname === item.to || pathname.startsWith(`${item.to}/`);
+                      const Icon = TOOL_ICONS[item.iconKey];
+                      const isWide = idx === 2;
+                      return (
+                        <motion.div
+                          key={item.to}
+                          initial={{ opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -2 }}
+                          transition={{
+                            duration: 0.16,
+                            delay: idx * 0.035,
+                            ease: EASE_OUT,
+                          }}
+                          className={isWide ? "col-span-2" : "col-span-1"}
+                        >
+                          <Link
+                            to={item.to}
+                            role="menuitem"
+                            aria-current={itemActive ? "page" : undefined}
+                            onClick={() => setOpenMenu(null)}
+                            className={cn(
+                              "fs-press group/tool flex h-full rounded-xl border p-3 transition-colors duration-[var(--fs-duration-fast)]",
+                              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright",
+                              isWide
+                                ? "flex-row items-center justify-between gap-3.5"
+                                : "flex-col justify-between gap-2.5",
+                              itemActive
+                                ? "border-brand/45 bg-brand/10"
+                                : "border-subtle bg-canvas/55 hover:border-brand/40 hover:bg-surface-hover"
+                            )}
+                          >
+                            <div className={cn("flex min-w-0", isWide ? "items-center gap-3" : "flex-col gap-2.5")}>
+                              <span
+                                aria-hidden="true"
+                                className={cn(
+                                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-transform duration-[var(--fs-duration-fast)] group-hover/tool:scale-105",
+                                  itemActive
+                                    ? "border-brand/45 bg-brand/15 text-brand-bright"
+                                    : "border-brand/30 bg-brand/10 text-brand-bright"
+                                )}
+                              >
+                                <Icon className="h-4 w-4" />
+                              </span>
+                              <div className="min-w-0">
+                                <div className="font-display text-sm font-semibold tracking-tight text-text-primary">
+                                  {item.label}
+                                </div>
+                                <p className="fs-caption mt-0.5 leading-snug text-text-muted">
+                                  {item.description}
+                                </p>
+                              </div>
+                            </div>
+
+                            <span
+                              className={cn(
+                                "inline-flex shrink-0 items-center gap-1 text-xs font-medium",
+                                itemActive ? "text-brand-bright" : "text-brand-bright/90 group-hover/tool:text-brand-bright"
+                              )}
+                            >
+                              <span className={isWide ? "hidden sm:inline" : ""}>{item.cta}</span>
+                              <ArrowRight className="fs-arrow-shift h-3.5 w-3.5" aria-hidden="true" />
+                            </span>
+                          </Link>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              </div>
             )}
           </AnimatePresence>
         </div>
@@ -425,7 +482,7 @@ export const FloatingNavbar: React.FC = () => {
         />
 
         {/* Divider */}
-        <span aria-hidden="true" className="mx-1.5 h-5 w-px bg-slate-700/70" />
+        <span aria-hidden="true" className="mx-1.5 h-5 w-px bg-[var(--fs-border)]" />
 
         {/* Settings circular button */}
         <Link
@@ -439,10 +496,10 @@ export const FloatingNavbar: React.FC = () => {
           }}
           className={cn(
             "floating-nav-item group relative inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border select-none",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#818CF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#10141F]",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
             settingsActive
-              ? "border-[#6366F1]/70 text-[#F8FAFC]"
-              : "border-slate-700/70 bg-[#151A27] text-[#CBD5E1] hover:text-[#F8FAFC]"
+              ? "border-brand-bright/50 text-white"
+              : "border-subtle bg-surface-elevated text-text-secondary hover:text-text-primary"
           )}
         >
           {settingsActive && (
@@ -450,16 +507,25 @@ export const FloatingNavbar: React.FC = () => {
               layoutId="floating-nav-active-pill"
               transition={{ duration: 0.22, ease: EASE_OUT }}
               aria-hidden="true"
-              className="absolute inset-0 rounded-full bg-[#3A3D6E]/80"
+              className="absolute inset-0 rounded-full bg-brand-deep/85"
             />
           )}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-full bg-white/[0.08] opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+            className="pointer-events-none absolute inset-0 rounded-full bg-text-primary/[0.08] opacity-0 transition-opacity duration-150 group-hover:opacity-100"
           />
           {settingsRippleEl}
           <SlidersHorizontal className="relative z-10 h-4 w-4" />
         </Link>
+
+        {/* Animated Dark / Light Theme Toggle */}
+        <AnimatedThemeToggler
+          theme={theme}
+          onThemeChange={setTheme}
+          duration={400}
+          variant="circle"
+          className="h-11 w-11"
+        />
 
         {/* Account Menu circular avatar button */}
         <div className="relative">
@@ -477,15 +543,15 @@ export const FloatingNavbar: React.FC = () => {
             onKeyDown={(e) => handleTriggerKeyDown("account", e)}
             className={cn(
               "floating-nav-item group relative inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border text-xs font-semibold tracking-wide select-none",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#818CF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#10141F]",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
               openMenu === "account"
-                ? "border-[#6366F1]/70 bg-[#252B42] text-[#F8FAFC]"
-                : "border-slate-700/70 bg-[#151A27] text-[#F8FAFC]"
+                ? "border-brand/60 bg-surface-subtle text-text-primary"
+                : "border-subtle bg-surface-elevated text-text-primary"
             )}
           >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-full bg-white/[0.08] opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+              className="pointer-events-none absolute inset-0 rounded-full bg-text-primary/[0.08] opacity-0 transition-opacity duration-150 group-hover:opacity-100"
             />
             {accountRippleEl}
             <span className="relative z-10">{initials}</span>
@@ -504,7 +570,7 @@ export const FloatingNavbar: React.FC = () => {
                 exit={{ opacity: 0, y: -6, scale: 0.96 }}
                 transition={{ duration: 0.18, ease: EASE_OUT }}
                 style={{ transformOrigin: "top right" }}
-                className="absolute right-0 top-[calc(100%+12px)] z-40 min-w-[230px] rounded-2xl border border-slate-700/70 bg-[#141926]/95 p-2 shadow-[0_18px_48px_rgba(0,0,0,0.55)] backdrop-blur-md"
+                className="absolute right-0 top-[calc(100%+12px)] z-40 min-w-[230px] rounded-2xl border border-strong bg-surface-elevated/95 p-2 shadow-elevated backdrop-blur-md"
               >
                 {user && (
                   <motion.div
@@ -512,12 +578,12 @@ export const FloatingNavbar: React.FC = () => {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -2 }}
                     transition={{ duration: 0.16, ease: EASE_OUT }}
-                    className="mb-1 border-b border-slate-800/80 px-3.5 py-2.5"
+                    className="mb-1 border-b border-subtle px-3.5 py-2.5"
                   >
-                    <div className="truncate text-sm font-semibold text-[#F8FAFC]">
+                    <div className="truncate text-sm font-semibold text-text-primary">
                       {user.display_name}
                     </div>
-                    <div className="truncate text-xs text-[#94A3B8]">{user.email}</div>
+                    <div className="truncate text-xs text-text-muted">{user.email}</div>
                   </motion.div>
                 )}
                 <motion.div
@@ -533,7 +599,7 @@ export const FloatingNavbar: React.FC = () => {
                       setOpenMenu(null);
                       navigate("/settings");
                     }}
-                    className="floating-nav-item flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-3.5 text-sm font-medium text-[#CBD5E1] transition-colors hover:bg-white/[0.08] hover:text-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#818CF8]"
+                    className="floating-nav-item flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-3.5 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
                   >
                     <SlidersHorizontal className="h-4 w-4" />
                     Settings
@@ -549,7 +615,7 @@ export const FloatingNavbar: React.FC = () => {
                     type="button"
                     role="menuitem"
                     onClick={() => void handleLogout()}
-                    className="floating-nav-item flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-3.5 text-sm font-medium text-red-300 transition-colors hover:bg-red-500/15 hover:text-red-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                    className="floating-nav-item flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-3.5 text-sm font-medium text-danger-text transition-colors hover:bg-danger/15 hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
                   >
                     <LogOut className="h-4 w-4" />
                     Sign out

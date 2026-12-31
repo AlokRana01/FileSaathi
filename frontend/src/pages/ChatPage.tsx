@@ -2,11 +2,14 @@ import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  AlertCircle,
   CheckSquare,
   Edit3,
   FolderOpen,
+  Loader2,
   Paperclip,
   Plus,
+  RotateCcw,
   Send,
   Sparkles,
   Square,
@@ -18,14 +21,18 @@ import { invalidateDocumentQueries } from "@/lib/queries";
 import type { ChatMessage, Conversation } from "@/lib/types";
 import { useAppStore } from "@/store/useAppStore";
 import { Badge, Button, Card, Input, Select, SparkWrapper } from "@/components/ui/primitives";
+import { Drawer } from "@/components/ui/Drawer";
+import { MotionReveal } from "@/components/ui/MotionReveal";
+import { Text3DFlip } from "@/components/ui/Text3DFlip";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import { MessageBubble } from "@/components/chat/MessageBubble";
-import AnimatedContent from "@/components/reactbits/AnimatedContent";
 import BlurText from "@/components/reactbits/BlurText";
 import ShinyText from "@/components/reactbits/ShinyText";
 
 export const ChatPage: React.FC = () => {
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const { theme } = useTheme();
   const showToast = useAppStore((s) => s.showToast);
   const activeConversationId = useAppStore((s) => s.activeConversationId);
   const setActiveConversationId = useAppStore((s) => s.setActiveConversationId);
@@ -42,6 +49,7 @@ export const ChatPage: React.FC = () => {
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameText, setRenameText] = useState("");
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
+  const [chatError, setChatError] = useState<{ message: string; query: string } | null>(null);
 
   const attachRef = useRef<HTMLInputElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -180,6 +188,7 @@ export const ChatPage: React.FC = () => {
     streamAbortRef.current = controller;
 
     setQueryText("");
+    setChatError(null);
     setIsStreaming(true);
     setStreamingContent("");
     setOptimisticMessages([
@@ -219,7 +228,9 @@ export const ChatPage: React.FC = () => {
         showToast("Stopped answer generation.", "info");
         qc.invalidateQueries({ queryKey: ["messages", convId] });
       } else {
-        showToast(err instanceof Error ? err.message : "Failed to send message", "error");
+        const msg = err instanceof Error ? err.message : "Failed to send message";
+        setChatError({ message: msg, query: q });
+        showToast(msg, "error");
       }
     } finally {
       if (streamAbortRef.current === controller) {
@@ -250,36 +261,40 @@ export const ChatPage: React.FC = () => {
 
   const displayMessages = [...messages, ...optimisticMessages];
 
-  return (
-    <div className="relative grid h-[calc(100dvh-6rem)] lg:h-[calc(100vh-8.25rem)] grid-cols-1 gap-4 lg:grid-cols-12">
-      {/* Conversations & Document Scope Sidebar (always visible on lg, modal drawer on < lg) */}
-      <Card
-        className={`${
-          mobilePanelOpen ? "fixed inset-4 z-40 flex" : "hidden lg:flex"
-        } flex-col overflow-hidden lg:static lg:col-span-3`}
-      >
-        <div className="flex items-center justify-between border-b border-slate-800/80 p-3.5">
-          <span className="text-sm font-semibold text-[#F8FAFC]">Conversations</span>
-          <div className="flex items-center gap-1.5">
-            <Button size="sm" onClick={() => createConvMut.mutate()}>
-              <Plus className="h-3.5 w-3.5" /> New
+  const renderSidebarPanel = (inDrawer = false) => (
+    <div className="flex h-full flex-col overflow-hidden bg-surface">
+      <div className="flex items-center justify-between border-b border-subtle px-4 py-4">
+        <span className="fs-h3 text-text-primary">Conversations</span>
+        <div className="flex items-center gap-1.5">
+          <Button size="sm" onClick={() => createConvMut.mutate()}>
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" /> New
+          </Button>
+          {inDrawer && (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setMobilePanelOpen(false)}
+              aria-label="Close chats drawer"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
             </Button>
-            {mobilePanelOpen && (
-              <Button size="sm" variant="ghost" onClick={() => setMobilePanelOpen(false)} aria-label="Close chats drawer">
-                <X className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
+          )}
         </div>
+      </div>
 
-        <div className="flex-1 overflow-y-auto p-2 space-y-1">
-          {conversations.map((c) => (
+      <div className="flex-1 space-y-1 overflow-y-auto p-2">
+        {conversations.length === 0 ? (
+          <div className="px-2 py-6 text-center text-xs text-text-muted">
+            Your chats will appear here.
+          </div>
+        ) : (
+          conversations.map((c) => (
             <div
               key={c.id}
-              className={`group flex items-center justify-between rounded-lg px-3 py-2 text-xs transition-colors ${
+              className={`group flex items-center justify-between rounded-lg border px-3 py-2 text-xs transition-colors ${
                 c.id === activeConversationId
-                  ? "bg-[#6366F1]/15 text-[#F8FAFC] border border-[#6366F1]/30"
-                  : "text-[#94A3B8] hover:bg-[#1B2230]"
+                  ? "border-brand/35 bg-brand/15 text-text-primary"
+                  : "border-transparent text-text-secondary hover:bg-surface-elevated hover:text-text-primary"
               }`}
             >
               {renamingId === c.id ? (
@@ -319,94 +334,126 @@ export const ChatPage: React.FC = () => {
                 />
               ) : (
                 <button
+                  type="button"
                   onClick={() => {
                     setActiveConversationId(c.id);
                     setMobilePanelOpen(false);
                   }}
-                  className="flex-1 truncate text-left font-medium"
+                  className="flex-1 truncate rounded text-left font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
                 >
                   {c.title}
                 </button>
               )}
-              <div className="ml-2 flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100">
+              <div className="ml-2 flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
                 <button
+                  type="button"
                   onClick={() => {
                     cancelRenameRef.current = false;
                     setRenamingId(c.id);
                     setRenameText(c.title);
                   }}
-                  className="p-1 hover:text-[#F8FAFC]"
+                  className="rounded p-1 text-text-muted transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
                   aria-label="Rename conversation"
                 >
                   <Edit3 className="h-3 w-3" />
                 </button>
                 <button
+                  type="button"
                   onClick={() => deleteConvMut.mutate(c.id)}
-                  className="p-1 text-red-400 hover:text-red-300"
+                  className="rounded p-1 text-danger-text transition-colors hover:bg-danger/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
                   aria-label="Delete conversation"
                 >
                   <Trash2 className="h-3 w-3" />
                 </button>
               </div>
             </div>
-          ))}
-        </div>
+          ))
+        )}
+      </div>
 
-        <div className="border-t border-slate-800/80 p-3.5">
-          <div className="mb-2 flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#F8FAFC]">Files to Search</span>
-            <span className="text-[#94A3B8]">
-              {scopedDocIds.length === 0 ? "All ready files" : `${scopedDocIds.length} selected`}
-            </span>
-          </div>
-          <div className="max-h-48 space-y-1 overflow-y-auto pr-1">
-            {indexedDocs.length === 0 ? (
-              <div className="text-xs text-[#94A3B8]">No ready files yet. Attach a file below or add one on Home.</div>
-            ) : (
-              indexedDocs.map((doc) => {
-                const checked = scopedDocIds.includes(doc.id);
-                return (
-                  <button
-                    key={doc.id}
-                    type="button"
-                    onClick={() => toggleDocScope(doc.id)}
-                    className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs hover:bg-[#1B2230]"
-                  >
-                    {checked ? (
-                      <CheckSquare className="h-3.5 w-3.5 shrink-0 text-[#6366F1]" />
-                    ) : (
-                      <Square className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />
-                    )}
-                    <span className="truncate text-[#F8FAFC]">{doc.filename}</span>
-                  </button>
-                );
-              })
-            )}
-          </div>
+      <div className="border-t border-subtle bg-canvas/50 p-4">
+        <div className="mb-2 flex items-center justify-between text-xs">
+          <span className="font-semibold text-text-primary">Files to Search</span>
+          <span className="text-text-muted tabular-nums">
+            {scopedDocIds.length === 0 ? "All ready" : `${scopedDocIds.length} selected`}
+          </span>
         </div>
+        <div className="max-h-48 space-y-1 overflow-y-auto pr-1">
+          {indexedDocs.length === 0 ? (
+            <div className="text-xs leading-relaxed text-text-muted">
+              No ready files yet. Attach a file below or add one on Home.
+            </div>
+          ) : (
+            indexedDocs.map((doc) => {
+              const checked = scopedDocIds.includes(doc.id);
+              return (
+                <button
+                  key={doc.id}
+                  type="button"
+                  onClick={() => toggleDocScope(doc.id)}
+                  className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright ${
+                    checked
+                      ? "bg-brand/10 text-text-primary"
+                      : "text-text-secondary hover:bg-surface-elevated hover:text-text-primary"
+                  }`}
+                >
+                  {checked ? (
+                    <CheckSquare className="h-3.5 w-3.5 shrink-0 text-brand-bright" aria-hidden="true" />
+                  ) : (
+                    <Square className="h-3.5 w-3.5 shrink-0 text-text-muted" aria-hidden="true" />
+                  )}
+                  <span className="truncate">{doc.filename}</span>
+                </button>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="fs-grid relative h-[calc(100dvh-6.5rem)] items-stretch lg:h-[calc(100vh-7.5rem)]">
+      {/* Desktop Conversations & Document Scope Sidebar */}
+      <Card className="hidden overflow-hidden lg:col-span-3 lg:flex lg:flex-col">
+        {renderSidebarPanel(false)}
       </Card>
 
+      {/* Mobile Drawer with Focus Trap & Escape support */}
+      <Drawer
+        open={mobilePanelOpen}
+        onClose={() => setMobilePanelOpen(false)}
+        ariaLabel="Conversations and files to search"
+        side="left"
+        visibilityClassName="lg:hidden"
+        className="w-80 border-r border-subtle bg-surface shadow-elevated"
+      >
+        {renderSidebarPanel(true)}
+      </Drawer>
+
       {/* Main Conversation Workspace */}
-      <Card className="flex min-w-0 flex-col overflow-hidden lg:col-span-9">
-        <div className="flex flex-col gap-3 border-b border-slate-800/80 px-4 py-3.5 xl:flex-row xl:items-center xl:justify-between sm:px-5">
-          <div className="flex items-center gap-2.5 min-w-0">
+      <Card className="col-span-full flex min-w-0 flex-col overflow-hidden lg:col-span-9">
+        <div className="flex flex-col gap-2 border-b border-subtle bg-surface-elevated/40 px-4 py-4 sm:gap-4 sm:px-6 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex min-w-0 items-center gap-2.5">
             <Button
               size="sm"
               variant="secondary"
               className="lg:hidden"
               onClick={() => setMobilePanelOpen(true)}
             >
-              <FolderOpen className="h-3.5 w-3.5" />
-              Chats & Docs
+              <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              Chats &amp; Docs
             </Button>
             <div className="min-w-0">
-              <h1 className="truncate text-base font-semibold text-[#F8FAFC]">
-                {activeConv?.title === "New Document Chat" || !activeConv?.title
-                  ? "Ask AI About Your Documents"
-                  : activeConv.title}
+              <h1 className="fs-h2 text-text-primary leading-tight">
+                <Text3DFlip>
+                  {activeConv?.title === "New Document Chat" || !activeConv?.title
+                    ? "Ask AI About Your Documents"
+                    : activeConv.title}
+                </Text3DFlip>
               </h1>
-              <p className="hidden text-xs text-[#94A3B8] sm:block">
-                Ask in plain English. Click any [C1] badge to open its source page.
+              <p className="fs-caption hidden text-text-muted sm:block">
+                Ask in plain English. Click any <span className="font-semibold text-insight">[C1]</span> badge to open its source page.
               </p>
             </div>
           </div>
@@ -428,16 +475,16 @@ export const ChatPage: React.FC = () => {
               aria-checked={allowGeneral}
               onClick={() => setAllowGeneral((v) => !v)}
               title="Leave off to answer strictly from your uploaded documents"
-              className={`inline-flex h-8 items-center gap-2 rounded-lg border px-2.5 text-xs transition-colors whitespace-nowrap ${
+              className={`inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-lg border px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright ${
                 allowGeneral
-                  ? "border-[#6366F1]/50 bg-[#6366F1]/15 text-[#F8FAFC]"
-                  : "border-slate-700/80 bg-[#0B0D12] text-[#94A3B8] hover:text-[#F8FAFC]"
+                  ? "border-brand/50 bg-brand/15 text-text-primary"
+                  : "border-strong bg-canvas text-text-muted hover:text-text-primary"
               }`}
             >
               {allowGeneral ? (
-                <CheckSquare className="h-3.5 w-3.5 text-[#6366F1]" />
+                <CheckSquare className="h-3.5 w-3.5 text-brand-bright" aria-hidden="true" />
               ) : (
-                <Square className="h-3.5 w-3.5 text-[#94A3B8]" />
+                <Square className="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />
               )}
               Include general knowledge
             </button>
@@ -445,71 +492,78 @@ export const ChatPage: React.FC = () => {
         </div>
 
         {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+        <div className="flex-1 overflow-y-auto bg-canvas/40 p-4 sm:p-6">
           {displayMessages.length === 0 && !isStreaming ? (
             <div className="flex min-h-full items-center justify-center">
-              <AnimatedContent trigger="mount" distance={14} duration={0.4} className="w-full max-w-lg">
-                <Card interactive className="!p-7 text-center">
-                  <div className="space-y-4">
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#6366F1]/25 bg-[#6366F1]/15 text-[#6366F1]">
-                      <Sparkles className="h-6 w-6" />
+              <MotionReveal distance={14} duration={0.36} className="w-full max-w-xl">
+                <Card interactive className="!p-6 text-center sm:!p-8">
+                  <div
+                    aria-hidden="true"
+                    className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-brand/30 bg-brand/15 text-brand-bright"
+                  >
+                    <Sparkles className="h-6 w-6" />
+                  </div>
+                  <h2 className="fs-h2 mt-4 flex justify-center text-center text-text-primary">
+                    <BlurText
+                      text="Ask questions, get cited answers"
+                      trigger="load"
+                      delay={35}
+                      blur={5}
+                      distance={10}
+                      className="justify-center text-center"
+                    />
+                  </h2>
+                  <p className="fs-small mx-auto mt-2 max-w-md text-text-muted">
+                    Ask follow-up questions, compare numbers, or request plain-English explanations backed directly by your files.
+                  </p>
+
+                  {indexedDocs.length === 0 ? (
+                    <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+                      <Button size="md" onClick={() => navigate("/")}>
+                        Add Your First Document
+                      </Button>
+                      <Button size="md" variant="secondary" onClick={() => attachRef.current?.click()}>
+                        <Paperclip className="h-4 w-4" aria-hidden="true" />
+                        Attach File Here
+                      </Button>
                     </div>
-                    <div className="space-y-1.5">
-                      <h3 className="flex justify-center text-center text-base font-semibold text-[#F8FAFC]">
-                        <BlurText
-                          text="Ask questions and get source-checked answers"
-                          trigger="load"
-                          delay={35}
-                          blur={5}
-                          distance={10}
-                          className="justify-center text-center"
-                        />
-                      </h3>
-                      <p className="mx-auto max-w-md text-sm leading-relaxed text-[#94A3B8]">
-                        Ask follow-up questions, compare numbers, or request simple explanations backed by your files.
-                      </p>
-                    </div>
-                    {indexedDocs.length === 0 ? (
-                      <div className="flex flex-wrap justify-center gap-2.5 pt-2">
-                        <Button size="sm" onClick={() => navigate("/")}>
-                          Add Your First Document
-                        </Button>
-                        <Button size="sm" variant="secondary" onClick={() => attachRef.current?.click()}>
-                          <Paperclip className="h-3.5 w-3.5" />
-                          Attach File Here
-                        </Button>
-                      </div>
-                    ) : (
-                      suggestionsData?.suggestions && (
-                        <div className="flex flex-wrap justify-center gap-2 pt-2">
+                  ) : (
+                    suggestionsData?.suggestions && (
+                      <div className="mt-5 space-y-2">
+                        <div className="fs-eyebrow text-text-muted">
+                          Suggested questions
+                        </div>
+                        <div className="flex flex-wrap justify-center gap-2">
                           {suggestionsData.suggestions.map((s) => (
                             <button
                               key={s}
+                              type="button"
                               onClick={() => void handleSend(s)}
-                              className="rounded-lg border border-slate-700/80 bg-[#1B2230] px-3 py-2 text-xs text-[#F8FAFC] hover:border-[#6366F1] transition-colors"
+                              className="fs-press rounded-lg border border-strong bg-surface-elevated px-3 py-2 text-xs font-medium text-text-secondary transition-colors hover:border-brand/60 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
                             >
                               {s}
                             </button>
                           ))}
                         </div>
-                      )
-                    )}
-                  </div>
+                      </div>
+                    )
+                  )}
                 </Card>
-              </AnimatedContent>
+              </MotionReveal>
             </div>
           ) : (
-            <div className="space-y-5">
+            <div className="space-y-4">
               {displayMessages.map((msg) => (
                 <MessageBubble key={msg.id} message={msg} />
               ))}
 
               {isStreaming && !streamingContent && (
-                <div className="flex items-center gap-2 pl-11 text-xs text-[#94A3B8]">
+                <div role="status" className="flex items-center gap-2 pl-11 text-xs text-text-muted">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-brand-bright" aria-hidden="true" />
                   <ShinyText
                     text="Searching your documents and checking sources..."
-                    color="#94A3B8"
-                    shineColor="#818CF8"
+                    color={theme === "light" ? "#475569" : "#94A3B8"}
+                    shineColor={theme === "light" ? "#0F766E" : "#5EEAD4"}
                     speed={1.8}
                   />
                 </div>
@@ -535,7 +589,52 @@ export const ChatPage: React.FC = () => {
         </div>
 
         {/* Composer */}
-        <div className="border-t border-slate-800/80 p-3 sm:p-4">
+        <div className="border-t border-subtle bg-surface p-4">
+          {chatError && (
+            <div
+              role="alert"
+              className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger-text"
+            >
+              <span className="inline-flex min-w-0 items-center gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="break-words">{chatError.message}</span>
+              </span>
+              <div className="flex shrink-0 items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={isStreaming}
+                  onClick={() => void handleSend(chatError.query)}
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  Retry
+                </Button>
+                <button
+                  type="button"
+                  aria-label="Dismiss error message"
+                  onClick={() => setChatError(null)}
+                  className="fs-press rounded p-1 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
+          {scopedDocIds.length > 0 && (
+            <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
+              <span className="fs-label text-text-muted">Searching:</span>
+              {scopedDocIds.map((id) => {
+                const d = indexedDocs.find((x) => x.id === id);
+                if (!d) return null;
+                return (
+                  <Badge key={id} tone="accent" className="max-w-[220px]">
+                    <span className="truncate">{d.filename}</span>
+                  </Badge>
+                );
+              })}
+            </div>
+          )}
           <div className="flex items-center gap-2">
             <input
               ref={attachRef}
@@ -550,9 +649,9 @@ export const ChatPage: React.FC = () => {
               title="Attach & index document"
               aria-label="Attach document"
               onClick={() => attachRef.current?.click()}
-              className="h-10 px-3"
+              className="h-11 px-3"
             >
-              <Paperclip className="h-4 w-4" />
+              <Paperclip className="h-4 w-4" aria-hidden="true" />
             </Button>
             <Input
               value={queryText}
@@ -563,8 +662,8 @@ export const ChatPage: React.FC = () => {
                   void handleSend();
                 }
               }}
-              placeholder="Ask a question about your uploaded documents..."
-              className="h-10 min-w-0 flex-1"
+              placeholder="Ask about your documents..."
+              className="h-11 min-w-0 flex-1"
             />
             {isStreaming ? (
               <Button
@@ -572,9 +671,9 @@ export const ChatPage: React.FC = () => {
                 variant="danger"
                 onClick={() => streamAbortRef.current?.abort()}
                 aria-label="Stop generating answer"
-                className="h-10"
+                className="h-11"
               >
-                <Square className="h-3.5 w-3.5" />
+                <Square className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Stop</span>
               </Button>
             ) : (
@@ -583,27 +682,14 @@ export const ChatPage: React.FC = () => {
                   onClick={() => void handleSend()}
                   disabled={!queryText.trim()}
                   aria-label="Send message"
-                  className="h-10"
+                  className="h-11 px-4"
                 >
-                  <Send className="h-4 w-4" />
+                  <Send className="h-4 w-4" aria-hidden="true" />
                   <span className="hidden sm:inline">Send</span>
                 </Button>
               </SparkWrapper>
             )}
           </div>
-          {scopedDocIds.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {scopedDocIds.map((id) => {
-                const d = indexedDocs.find((x) => x.id === id);
-                if (!d) return null;
-                return (
-                  <Badge key={id} tone="accent">
-                    {d.filename}
-                  </Badge>
-                );
-              })}
-            </div>
-          )}
         </div>
       </Card>
     </div>

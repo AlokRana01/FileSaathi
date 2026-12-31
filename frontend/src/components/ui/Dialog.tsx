@@ -57,7 +57,7 @@ export const Dialog: React.FC<DialogProps> = ({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16, ease: EASE_OUT }}
             onClick={closeOnBackdropClick ? onClose : undefined}
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+            className="fixed inset-0 bg-canvas/80 backdrop-blur-sm"
           />
           <motion.div
             ref={panelRef}

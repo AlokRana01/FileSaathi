@@ -72,15 +72,15 @@ export function Tabs<T extends string = string>({
             onClick={() => onChange(opt.value)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             className={cn(
-              "inline-flex items-center justify-center gap-1.5 whitespace-nowrap font-medium transition-colors",
+              "fs-press inline-flex items-center justify-center gap-1.5 whitespace-nowrap font-medium",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright focus-visible:ring-offset-1 focus-visible:ring-offset-canvas",
-              "disabled:pointer-events-none disabled:opacity-45",
+              "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45",
               fullWidth && "flex-1",
               variant === "pill"
                 ? cn(
                     "min-h-[32px] rounded-md px-3 py-1.5 text-xs",
                     active
-                      ? "bg-brand-deep text-text-primary shadow-sm"
+                      ? "bg-brand-deep text-white shadow-sm"
                       : "text-text-muted hover:bg-surface-elevated hover:text-text-primary"
                   )
                 : cn(

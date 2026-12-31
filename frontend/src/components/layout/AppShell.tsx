@@ -1,145 +1,136 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { MotionConfig } from "motion/react";
 import { Menu } from "lucide-react";
 import { FloatingNavbar } from "./FloatingNavbar";
 import { Sidebar } from "./Sidebar";
+import { Footer } from "./Footer";
 import { DocumentViewerModal } from "@/components/documents/DocumentViewerModal";
 import { FileSaathiLogoHorizontal } from "@/components/brand/FileSaathiBrandMarks";
+import { Drawer } from "@/components/ui/Drawer";
+import { ToastViewport } from "@/components/ui/ToastViewport";
+import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import { useAppStore } from "@/store/useAppStore";
 import Aurora from "@/components/reactbits/Aurora";
 import DotGrid from "@/components/reactbits/DotGrid";
-import TargetCursor from "@/components/reactbits/TargetCursor";
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { pathname } = useLocation();
   const isViewerRoute = pathname.startsWith("/viewer");
-  const toast = useAppStore((s) => s.toast);
+  const { theme, setTheme } = useTheme();
+  const isLight = theme === "light";
+  const toasts = useAppStore((s) => s.toasts);
+  const dismissToast = useAppStore((s) => s.dismissToast);
   const viewerTarget = useAppStore((s) => s.viewerTarget);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileNavOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
-
   return (
     <MotionConfig reducedMotion="user">
-    <div className="relative flex h-screen w-full overflow-hidden bg-[#0B0D12] text-[#F8FAFC]">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-[#6366F1] focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
-      >
-        Skip to content
-      </a>
-      <TargetCursor
-        targetSelector="a, button:not(:disabled), [role='button'], [role='menuitem'], [role='switch'], select, .cursor-target"
-        spinDuration={2.2}
-        hoverDuration={0.18}
-        parallaxOn={true}
-        hideDefaultCursor={false}
-        size={32}
-        cornerSize={10}
-        thickness={2.5}
-        padding={5}
-        matchRadius={true}
-        dotSize={4}
-        blendMode="difference"
-      />
-      {/* Desktop & Laptop floating pill navbar (>= 1024px) */}
-      <FloatingNavbar />
-
-      {/* Mobile & Tablet slide-over navigation drawer (< 1024px) */}
-      {mobileNavOpen && (
-        <div className="fixed inset-0 z-40 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
-          <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
-            onClick={() => setMobileNavOpen(false)}
-          />
-          <div className="relative z-50 h-full">
-            <Sidebar mobile onNavigate={() => setMobileNavOpen(false)} />
-          </div>
-        </div>
-      )}
-
-      {/* Main viewport with isolated solid dark backing + React Bits Aurora & DotGrid */}
-      <div className="relative isolate z-10 flex min-w-0 flex-1 flex-col overflow-hidden bg-[#0B0D12]">
-        {!isViewerRoute && (
-          <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-            <Aurora
-              colorStops={["#101827", "#4F46E5", "#6366F1", "#A5B4FC"]}
-              amplitude={0.95}
-              blend={0.55}
-              speed={0.45}
-              height={0.55}
-              scale={1.05}
-              glow={0.45}
-              layers={2}
-              direction="top"
-              mouseInteraction={true}
-              intro={false}
-              opacity={0.48}
-            />
-            <div className="absolute inset-0">
-              <DotGrid
-                dotSize={2.2}
-                gap={32}
-                baseColor="#334155"
-                activeColor="#818CF8"
-                proximity={100}
-                opacity={0.22}
-                fade={0.95}
-                mouseInteraction={true}
-                clickShock={false}
-                intro={false}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Mobile & Tablet top header (< 1024px) */}
-        <header className="relative z-10 flex shrink-0 items-center justify-between border-b border-slate-800/80 bg-[#141821]/95 px-4 py-3 backdrop-blur-sm lg:hidden">
-          <FileSaathiLogoHorizontal variant="dark" height={24} />
-          <button
-            type="button"
-            onClick={() => setMobileNavOpen(true)}
-            aria-label="Open navigation menu"
-            className="rounded-lg border border-slate-700/80 bg-[#1B2230] p-2 text-[#F8FAFC] hover:bg-slate-800"
-          >
-            <Menu className="h-4 w-4" />
-          </button>
-        </header>
-
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className={`relative z-10 flex-1 overflow-y-auto overflow-x-hidden focus:outline-none lg:pt-[84px] ${
-            isViewerRoute ? "bg-[#0B0D12]" : ""
-          }`}
+      <div className="relative flex h-screen w-full overflow-hidden bg-canvas text-text-primary">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-brand-deep focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:ring-2 focus:ring-brand-bright"
         >
-          <div className="mx-auto max-w-[1440px] p-4 sm:p-6">{children}</div>
-        </main>
-      </div>
+          Skip to content
+        </a>
 
-      {viewerTarget && <DocumentViewerModal />}
-
-      {toast && (
+        {/* Desktop & Laptop floating pill navbar (>= 1024px) */}
         <div
-          className={`fixed bottom-5 right-5 z-50 max-w-sm rounded-lg border px-4 py-2.5 text-sm shadow-lg ${
-            toast.type === "error"
-              ? "border-red-500/40 bg-[#1B2230] text-red-300"
-              : toast.type === "success"
-              ? "border-[#22C55E]/40 bg-[#1B2230] text-emerald-300"
-              : "border-[#6366F1]/40 bg-[#1B2230] text-[#F8FAFC]"
-          }`}
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 top-0 z-20 hidden h-20 bg-gradient-to-b from-canvas/95 via-canvas/70 to-transparent lg:block"
+        />
+        <FloatingNavbar />
+
+        {/* Mobile & Tablet slide-over navigation drawer (< 1024px) */}
+        <Drawer
+          open={mobileNavOpen}
+          onClose={() => setMobileNavOpen(false)}
+          ariaLabel="Navigation menu"
+          side="left"
+          visibilityClassName="lg:hidden"
         >
-          {toast.text}
+          <Sidebar mobile onNavigate={() => setMobileNavOpen(false)} />
+        </Drawer>
+
+        {/* Main viewport with isolated dark canvas + React Bits Aurora & DotGrid */}
+        <div className="relative isolate z-10 flex min-w-0 flex-1 flex-col overflow-hidden bg-canvas">
+          {!isViewerRoute && (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+              <Aurora
+                colorStops={
+                  isLight
+                    ? ["#F0FDFA", "#CCFBF1", "#99F6E4", "#5EEAD4"]
+                    : ["#0D131F", "#0F766E", "#14B8A6", "#5EEAD4"]
+                }
+                amplitude={0.95}
+                blend={0.55}
+                speed={0.45}
+                height={0.55}
+                scale={1.05}
+                glow={isLight ? 0.25 : 0.45}
+                layers={2}
+                direction="top"
+                mouseInteraction={true}
+                intro={false}
+                lightMode={isLight}
+                opacity={isLight ? 0.45 : 0.42}
+              />
+              <div className="absolute inset-0">
+                <DotGrid
+                  dotSize={2.2}
+                  gap={32}
+                  baseColor={isLight ? "#CBD5E1" : "#243047"}
+                  activeColor={isLight ? "#0D9488" : "#5EEAD4"}
+                  proximity={100}
+                  opacity={isLight ? 0.36 : 0.22}
+                  fade={0.95}
+                  mouseInteraction={true}
+                  clickShock={false}
+                  intro={false}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Mobile & Tablet top header (< 1024px) */}
+          <header className="relative z-10 flex shrink-0 items-center justify-between border-b border-subtle bg-surface/95 py-4 backdrop-blur-sm lg:hidden" style={{ paddingInline: "var(--fs-grid-margin)" }}>
+            <FileSaathiLogoHorizontal variant={theme} height={24} />
+            <div className="flex items-center gap-2">
+              <AnimatedThemeToggler
+                theme={theme}
+                onThemeChange={setTheme}
+                duration={400}
+                variant="circle"
+                className="h-9 w-9"
+              />
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen(true)}
+                aria-label="Open navigation menu"
+                className="rounded-lg border border-strong bg-surface-elevated p-2 text-text-primary transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
+              >
+                <Menu className="h-4 w-4" />
+              </button>
+            </div>
+          </header>
+
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className={`relative z-10 flex flex-1 flex-col overflow-y-auto overflow-x-hidden focus:outline-none lg:pt-[96px] ${
+              isViewerRoute ? "bg-canvas" : ""
+            }`}
+          >
+            <div className="fs-container flex-1 py-4 sm:py-6 lg:pt-0 lg:pb-6">{children}</div>
+            <Footer />
+          </main>
         </div>
-      )}
-    </div>
+
+        {viewerTarget && <DocumentViewerModal />}
+
+        <ToastViewport toasts={toasts} onDismiss={dismissToast} />
+      </div>
     </MotionConfig>
   );
 };

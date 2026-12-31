@@ -11,18 +11,18 @@ interface ToastViewportProps {
 
 const TOAST_META: Record<ToastType, { icon: React.ReactNode; classes: string; role: "status" | "alert" }> = {
   success: {
-    icon: <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />,
-    classes: "border-success/40 bg-surface-elevated text-emerald-200",
+    icon: <CheckCircle2 className="h-4 w-4 shrink-0 text-success-text" aria-hidden="true" />,
+    classes: "border-success/40 bg-surface-elevated text-success-text",
     role: "status",
   },
   error: {
-    icon: <AlertCircle className="h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />,
-    classes: "border-danger/45 bg-surface-elevated text-rose-200",
+    icon: <AlertCircle className="h-4 w-4 shrink-0 text-danger-text" aria-hidden="true" />,
+    classes: "border-danger/45 bg-surface-elevated text-danger-text",
     role: "alert",
   },
   info: {
-    icon: <Info className="h-4 w-4 shrink-0 text-brand-bright" aria-hidden="true" />,
-    classes: "border-brand/40 bg-surface-elevated text-text-primary",
+    icon: <Info className="h-4 w-4 shrink-0 text-info-text" aria-hidden="true" />,
+    classes: "border-info/40 bg-surface-elevated text-text-primary",
     role: "status",
   },
 };

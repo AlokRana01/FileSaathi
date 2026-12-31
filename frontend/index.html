@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" class="dark" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,6 +10,20 @@
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180x180.png" />
     <meta name="theme-color" content="#0D131F" />
+    <script>
+      (function () {
+        try {
+          var stored = window.localStorage.getItem("filesaathi_theme");
+          var theme = stored === "light" || stored === "dark" ? stored : "dark";
+          var root = document.documentElement;
+          root.classList.remove("dark", "light");
+          root.classList.add(theme);
+          root.setAttribute("data-theme", theme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", theme === "light" ? "#F4F7FA" : "#0D131F");
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="bg-canvas text-text-primary antialiased selection:bg-brand-bright/25 selection:text-text-primary">
     <div id="root"></div>

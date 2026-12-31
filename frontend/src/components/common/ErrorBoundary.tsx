@@ -29,16 +29,16 @@ export class ErrorBoundary extends React.Component<
         <div className="flex min-h-[320px] items-center justify-center p-6" role="alert">
           <Card className="max-w-md space-y-4 border-danger/35 p-6 text-center">
             <div
-              className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-danger/15 text-rose-300"
+              className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-danger/15 text-danger-text"
               aria-hidden="true"
             >
               <AlertTriangle className="h-5 w-5" />
             </div>
             <div className="space-y-1">
-              <h2 className="font-display text-base font-semibold text-text-primary">
+              <h2 className="fs-h3 text-text-primary">
                 Something went wrong
               </h2>
-              <p className="text-xs text-text-muted">{this.state.errorMessage}</p>
+              <p className="fs-caption text-text-muted">{this.state.errorMessage}</p>
             </div>
             <Button
               onClick={() => {

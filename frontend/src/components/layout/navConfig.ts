@@ -10,10 +10,36 @@ export const PRIMARY_NAV_ITEMS: NavLinkItem[] = [
   { to: "/chat", label: "Ask AI" },
 ];
 
-export const TOOLS_MENU_ITEMS: NavLinkItem[] = [
-  { to: "/summarizer", label: "Summarize & Explain" },
-  { to: "/compare", label: "Compare Files" },
-  { to: "/study", label: "Study Helper" },
+export type ToolIconKey = "file-text" | "files" | "graduation-cap";
+
+export interface ToolNavMenuItem extends NavLinkItem {
+  description: string;
+  cta: string;
+  iconKey: ToolIconKey;
+}
+
+export const TOOLS_MENU_ITEMS: ToolNavMenuItem[] = [
+  {
+    to: "/summarizer",
+    label: "Summarize & Explain",
+    description: "Turn lengthy documents into clear summaries and explanations.",
+    cta: "Open tool",
+    iconKey: "file-text",
+  },
+  {
+    to: "/compare",
+    label: "Compare Files",
+    description: "Identify differences and similarities between two documents.",
+    cta: "Compare docs",
+    iconKey: "files",
+  },
+  {
+    to: "/study",
+    label: "Study Helper",
+    description: "Understand concepts and study more effectively using your documents.",
+    cta: "Start studying",
+    iconKey: "graduation-cap",
+  },
 ];
 
 export const INSIGHTS_NAV_ITEM: NavLinkItem = {

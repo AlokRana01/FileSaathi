@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock,
   Eye,
+  FileText,
   GitCompare,
   MessageSquare,
   RefreshCw,
@@ -14,6 +15,7 @@ import {
 import type { DocumentItem } from "@/lib/types";
 import { formatBytes, formatDate } from "@/lib/utils";
 import { Badge, Button, Card } from "@/components/ui/primitives";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useAppStore } from "@/store/useAppStore";
 
 interface DocumentTableProps {
@@ -129,12 +131,13 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
       >
         <RefreshCw className="h-3.5 w-3.5" />
       </Button>
+      <span aria-hidden="true" className="mx-1 h-4 w-px bg-subtle" />
       <Button
         size="sm"
         variant="ghost"
         title="Remove document"
         aria-label={`Remove ${doc.filename}`}
-        className="px-2 text-red-400 hover:text-red-300"
+        className="px-2 text-danger-text hover:bg-danger/15"
         onClick={() => onDelete(doc.id, doc.filename)}
       >
         <Trash2 className="h-3.5 w-3.5" />
@@ -144,40 +147,43 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
 
   if (documents.length === 0) {
     return (
-      <Card className="p-8 text-center text-sm text-[#94A3B8]">
-        No documents here yet. Add a PDF, Word file, spreadsheet, or note above to start asking questions.
-      </Card>
+      <EmptyState
+        icon={<FileText className="h-5 w-5" />}
+        title="No documents here yet"
+        description="Add a PDF, Word file, spreadsheet, or note above to start reading and asking questions."
+      />
     );
   }
 
   return (
     <>
       {/* Mobile stacked cards (< 768px) */}
-      <div className="space-y-3 md:hidden">
+      <div className="space-y-4 md:hidden">
         {documents.map((doc) => (
-          <Card key={`m-${doc.id}`} className="p-4 space-y-3">
+          <Card key={`m-${doc.id}`} className="space-y-4 p-4">
             <div className="flex items-start justify-between gap-2">
               <button
+                type="button"
                 onClick={() => navigate(`/viewer/${doc.id}`)}
-                className="min-w-0 flex-1 truncate text-left text-sm font-medium text-[#F8FAFC] hover:text-[#6366F1]"
+                className="fs-press min-w-0 flex-1 truncate rounded text-left text-sm font-semibold text-text-primary hover:text-brand-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
               >
                 {doc.filename}
               </button>
               <div className="shrink-0">{renderStatus(doc)}</div>
             </div>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#94A3B8]">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
               <Badge tone="neutral">{doc.file_type.toUpperCase()}</Badge>
-              <span>{formatBytes(doc.file_size)}</span>
+              <span className="tabular-nums">{formatBytes(doc.file_size)}</span>
               <span>·</span>
-              <span>{doc.page_count} pg</span>
+              <span className="tabular-nums">{doc.page_count} pg</span>
               <span>·</span>
-              <span>{doc.chunk_count} sections</span>
+              <span className="tabular-nums">{doc.chunk_count} sections</span>
             </div>
             {doc.error_message && (
-              <div className="text-xs text-red-400">{doc.error_message}</div>
+              <div className="text-xs text-danger-text">{doc.error_message}</div>
             )}
-            <div className="flex items-center justify-between border-t border-slate-800/70 pt-2">
-              <span className="text-[11px] text-[#94A3B8]">{formatDate(doc.created_at)}</span>
+            <div className="flex items-center justify-between border-t border-subtle pt-2">
+              <span className="fs-caption text-text-muted">{formatDate(doc.created_at)}</span>
               {renderActions(doc)}
             </div>
           </Card>
@@ -185,72 +191,77 @@ export const DocumentTable: React.FC<DocumentTableProps> = ({
       </div>
 
       {/* Tablet & Desktop Table (>= 768px) */}
-      <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-800/80 bg-[#141821]">
+      <div className="hidden overflow-x-auto rounded-xl border border-subtle bg-surface shadow-card md:block">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-800/80 bg-[#1B2230]/60 text-xs uppercase text-[#94A3B8]">
+          <thead className="fs-eyebrow border-b border-subtle bg-surface-elevated/70 text-text-muted">
             <tr>
               {selectable && <th className="w-10 px-4 py-3">Sel</th>}
               <th className="px-4 py-3">Document</th>
               <th className="px-3 py-3">Format</th>
-              {!compact && <th className="hidden xl:table-cell px-3 py-3">Size</th>}
-              {!compact && <th className="hidden xl:table-cell px-3 py-3">Added</th>}
-              {!compact && <th className="hidden xl:table-cell px-3 py-3">Pages</th>}
+              {!compact && <th className="hidden px-3 py-3 xl:table-cell">Size</th>}
+              {!compact && <th className="hidden px-3 py-3 xl:table-cell">Added</th>}
+              {!compact && <th className="hidden px-3 py-3 xl:table-cell">Pages</th>}
               <th className="px-3 py-3">Status</th>
-              {!compact && <th className="hidden xl:table-cell px-3 py-3">Sections</th>}
+              {!compact && <th className="hidden px-3 py-3 xl:table-cell">Sections</th>}
               <th className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/60">
+          <tbody className="divide-y divide-subtle/80">
             {documents.map((doc) => {
               const isSelected = selectedIds.includes(doc.id);
               return (
-                <tr key={doc.id} className="hover:bg-[#1B2230]/40 transition-colors">
+                <tr key={doc.id} className="transition-colors hover:bg-surface-hover/60">
                   {selectable && (
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3.5">
                       <input
                         type="checkbox"
                         aria-label={`Select ${doc.filename}`}
                         checked={isSelected}
                         onChange={() => onToggleSelect?.(doc.id)}
-                        className="h-4 w-4 rounded border-slate-700 bg-[#0B0D12] accent-[#6366F1]"
+                        className="h-4 w-4 rounded border-strong bg-canvas [accent-color:var(--fs-brand)]"
                       />
                     </td>
                   )}
-                  <td className="px-4 py-3 font-medium text-[#F8FAFC] max-w-[190px] lg:max-w-[240px] xl:max-w-[280px]">
+                  <td className="max-w-[190px] px-4 py-3.5 font-medium text-text-primary lg:max-w-[240px] xl:max-w-[300px]">
                     <button
+                      type="button"
                       onClick={() => navigate(`/viewer/${doc.id}`)}
-                      className="block w-full truncate text-left hover:text-[#6366F1] transition-colors"
+                      className="fs-press block w-full truncate rounded text-left hover:text-brand-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright"
                       title={doc.filename}
                     >
                       {doc.filename}
                     </button>
                     {doc.error_message && (
-                      <div className="mt-0.5 text-xs text-red-400 truncate" title={doc.error_message}>
+                      <div className="mt-0.5 truncate text-xs text-danger-text" title={doc.error_message}>
                         {doc.error_message}
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-3 whitespace-nowrap">
+                  <td className="whitespace-nowrap px-3 py-3.5">
                     <Badge tone="neutral">{doc.file_type.toUpperCase()}</Badge>
                   </td>
                   {!compact && (
-                    <td className="hidden xl:table-cell px-3 py-3 whitespace-nowrap text-[#94A3B8]">
+                    <td className="hidden whitespace-nowrap px-3 py-3.5 text-text-muted tabular-nums xl:table-cell">
                       {formatBytes(doc.file_size)}
                     </td>
                   )}
                   {!compact && (
-                    <td className="hidden xl:table-cell px-3 py-3 whitespace-nowrap text-[#94A3B8]">
+                    <td className="hidden whitespace-nowrap px-3 py-3.5 text-text-muted xl:table-cell">
                       {formatDate(doc.created_at)}
                     </td>
                   )}
                   {!compact && (
-                    <td className="hidden xl:table-cell px-3 py-3 whitespace-nowrap text-[#94A3B8]">{doc.page_count}</td>
+                    <td className="hidden whitespace-nowrap px-3 py-3.5 text-text-muted tabular-nums xl:table-cell">
+                      {doc.page_count}
+                    </td>
                   )}
-                  <td className="px-3 py-3 whitespace-nowrap">{renderStatus(doc)}</td>
+                  <td className="whitespace-nowrap px-3 py-3.5">{renderStatus(doc)}</td>
                   {!compact && (
-                    <td className="hidden xl:table-cell px-3 py-3 whitespace-nowrap text-[#94A3B8]">{doc.chunk_count}</td>
+                    <td className="hidden whitespace-nowrap px-3 py-3.5 text-text-muted tabular-nums xl:table-cell">
+                      {doc.chunk_count}
+                    </td>
                   )}
-                  <td className="px-4 py-3 whitespace-nowrap">{renderActions(doc)}</td>
+                  <td className="whitespace-nowrap px-4 py-4">{renderActions(doc)}</td>
                 </tr>
               );
             })}

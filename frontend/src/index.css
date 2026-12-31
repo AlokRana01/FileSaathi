@@ -59,9 +59,112 @@
   }
 }
 
+@layer components {
+  /* Unified outer content container aligned to grid margins */
+  .fs-container {
+    width: 100%;
+    max-width: var(--fs-grid-max-width);
+    margin-inline: auto;
+    padding-inline: var(--fs-grid-margin);
+  }
+
+  /* Unified responsive CSS grid (4-col mobile / 8-col tablet / 12-col desktop) */
+  .fs-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--fs-grid-cols), minmax(0, 1fr));
+    column-gap: var(--fs-grid-gutter);
+    row-gap: var(--fs-grid-gutter);
+  }
+
+  /* Semantic Typography Role Utilities */
+  .fs-display {
+    font-family: var(--fs-font-display);
+    font-size: var(--fs-text-display);
+    line-height: var(--fs-lh-display);
+    letter-spacing: var(--fs-ls-display);
+    font-weight: 700;
+  }
+
+  .fs-h1 {
+    font-family: var(--fs-font-display);
+    font-size: var(--fs-text-h1);
+    line-height: var(--fs-lh-h1);
+    letter-spacing: var(--fs-ls-h1);
+    font-weight: 600;
+  }
+
+  .fs-h2 {
+    font-family: var(--fs-font-display);
+    font-size: var(--fs-text-h2);
+    line-height: var(--fs-lh-h2);
+    letter-spacing: var(--fs-ls-h2);
+    font-weight: 600;
+  }
+
+  .fs-h3 {
+    font-family: var(--fs-font-display);
+    font-size: var(--fs-text-h3);
+    line-height: var(--fs-lh-h3);
+    letter-spacing: var(--fs-ls-h3);
+    font-weight: 600;
+  }
+
+  .fs-kpi {
+    font-family: var(--fs-font-display);
+    font-size: var(--fs-text-h1);
+    line-height: 1.15;
+    letter-spacing: var(--fs-ls-h1);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fs-body {
+    font-family: var(--fs-font-sans);
+    font-size: var(--fs-text-body);
+    line-height: var(--fs-lh-body);
+  }
+
+  .fs-prose {
+    font-family: var(--fs-font-sans);
+    font-size: var(--fs-text-prose);
+    line-height: var(--fs-lh-prose);
+  }
+
+  .fs-small {
+    font-family: var(--fs-font-sans);
+    font-size: var(--fs-text-small);
+    line-height: var(--fs-lh-small);
+  }
+
+  .fs-caption {
+    font-family: var(--fs-font-sans);
+    font-size: var(--fs-text-caption);
+    line-height: var(--fs-lh-caption);
+  }
+
+  .fs-label {
+    font-family: var(--fs-font-sans);
+    font-size: var(--fs-text-label);
+    line-height: var(--fs-lh-label);
+    letter-spacing: var(--fs-ls-label);
+    font-weight: 500;
+  }
+
+  .fs-eyebrow {
+    font-family: var(--fs-font-sans);
+    font-size: var(--fs-text-caption);
+    line-height: var(--fs-lh-label);
+    letter-spacing: var(--fs-ls-eyebrow);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+}
+
 /* Floating navbar motion — strictly transform and opacity */
 .floating-nav-item {
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+  transition: transform var(--fs-duration-fast) var(--fs-ease-out),
+    opacity var(--fs-duration-fast) var(--fs-ease-out),
+    color var(--fs-duration-fast) var(--fs-ease-out);
 }
 
 .floating-nav-item:hover {
@@ -69,17 +172,17 @@
 }
 
 .floating-nav-item:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .floating-nav-chevron {
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--fs-duration-base) var(--fs-ease-out);
 }
 
 @keyframes floating-nav-ripple {
   0% {
     transform: scale(0);
-    opacity: 0.38;
+    opacity: 0.34;
   }
   100% {
     transform: scale(2.4);
@@ -88,20 +191,116 @@
 }
 
 .nav-ripple {
-  animation: floating-nav-ripple 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: floating-nav-ripple var(--fs-duration-slow) var(--fs-ease-out) forwards;
+}
+
+@keyframes fs-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.fs-progress-bar {
+  animation: fs-indeterminate 1.2s var(--fs-ease-out) infinite;
+}
+
+@keyframes fs-ripple {
+  0% {
+    opacity: 0.45;
+    transform: scale(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+.fs-ripple-layer {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.fs-ripple-wave {
+  position: absolute;
+  border-radius: 9999px;
+  transform: scale(0);
+  animation: fs-ripple var(--fs-ripple-duration, 600ms) var(--fs-ease-out) forwards;
+  will-change: transform, opacity;
+}
+
+@layer components {
+  /* Tactile press feedback for buttons, chips, citations, and interactive triggers */
+  .fs-press {
+    transition-property: transform, background-color, border-color, color, opacity;
+    transition-duration: var(--fs-duration-fast);
+    transition-timing-function: var(--fs-ease-out);
+  }
+
+  .fs-press:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.97);
+  }
+
+  /* Subtle arrow nudge when hovering parent .group button/link */
+  .fs-arrow-shift {
+    transition: transform var(--fs-duration-fast) var(--fs-ease-out);
+  }
+
+  .group:hover .fs-arrow-shift {
+    transform: translateX(2px);
+  }
+
+  /* Subtle diagonal nudge for citation external-link icons */
+  .fs-ext-shift {
+    transition: transform var(--fs-duration-fast) var(--fs-ease-out);
+  }
+
+  .group:hover .fs-ext-shift {
+    transform: translate(1px, -1px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .floating-nav-item,
-  .floating-nav-chevron {
+  .floating-nav-chevron,
+  .fs-press,
+  .fs-arrow-shift,
+  .fs-ext-shift {
     transition: none !important;
   }
   .floating-nav-item:hover,
-  .floating-nav-item:active {
+  .floating-nav-item:active,
+  .fs-press:active:not(:disabled):not([aria-disabled="true"]),
+  .group:hover .fs-arrow-shift,
+  .group:hover .fs-ext-shift {
     transform: none !important;
   }
-  .nav-ripple {
+  .nav-ripple,
+  .fs-progress-bar,
+  .fs-ripple-wave {
     animation: none !important;
+  }
+  .nav-ripple,
+  .fs-ripple-wave {
     opacity: 0 !important;
   }
+}
+
+/* Prevent stale color fades during the instant View Transition theme snapshot */
+html.fs-theme-switching *,
+html.fs-theme-switching *::before,
+html.fs-theme-switching *::after {
+  transition-duration: 0ms !important;
+}
+
+/* View Transitions API — required for Magic UI AnimatedThemeToggler circle reveal */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }

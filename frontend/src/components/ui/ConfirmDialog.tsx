@@ -40,7 +40,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         <div
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
             tone === "danger"
-              ? "bg-danger/15 text-rose-300"
+              ? "bg-danger/15 text-danger-text"
               : "bg-brand/15 text-brand-bright"
           }`}
           aria-hidden="true"
@@ -48,10 +48,10 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           <AlertTriangle className="h-5 w-5" />
         </div>
         <div className="min-w-0">
-          <h3 id={titleId} className="font-display text-base font-semibold text-text-primary">
+          <h3 id={titleId} className="fs-h3 text-text-primary">
             {title}
           </h3>
-          <p id={descId} className="mt-1 text-sm leading-relaxed text-text-muted">
+          <p id={descId} className="fs-small mt-1 text-text-muted">
             {description}
           </p>
         </div>

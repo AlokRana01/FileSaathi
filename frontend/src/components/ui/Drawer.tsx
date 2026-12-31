@@ -54,7 +54,7 @@ export const Drawer: React.FC<DrawerProps> = ({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16, ease: EASE_OUT }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-canvas/75 backdrop-blur-sm"
           />
           <motion.div
             ref={panelRef}

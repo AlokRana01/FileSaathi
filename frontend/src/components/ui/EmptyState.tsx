@@ -30,9 +30,9 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         {icon}
       </div>
     )}
-    <h3 className="font-display text-base font-semibold text-text-primary">{title}</h3>
+    <h3 className="fs-h3 text-text-primary">{title}</h3>
     {description && (
-      <p className="mt-1.5 max-w-md text-sm leading-relaxed text-text-muted">{description}</p>
+      <p className="fs-small mt-2 max-w-md text-text-muted">{description}</p>
     )}
     {actions && <div className="mt-4 flex flex-wrap items-center justify-center gap-2">{actions}</div>}
   </div>

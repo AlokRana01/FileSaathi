@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { BookOpen, Cpu, Lightbulb, Loader2 } from "lucide-react";
+import { BookOpen, Cpu, Lightbulb } from "lucide-react";
 import { api } from "@/lib/api";
 import { getSummarizerExportType, type SummarizerTab } from "@/lib/constants";
 import { useAppStore } from "@/store/useAppStore";
 import { Badge, Button, Card, PageHeader, Select, SparkWrapper, Textarea } from "@/components/ui/primitives";
+import { MotionReveal } from "@/components/ui/MotionReveal";
+import { Tabs } from "@/components/ui/Tabs";
 import { IntelligenceResultPanel } from "@/components/common/IntelligenceResultPanel";
-import AnimatedContent from "@/components/reactbits/AnimatedContent";
 
 export const SummarizerPage: React.FC = () => {
   const showToast = useAppStore((s) => s.showToast);
@@ -52,37 +53,26 @@ export const SummarizerPage: React.FC = () => {
         title="Summarize, Explain & Extract"
         description="Get clear summaries, plain-English explanations, or pull out key dates, names, numbers, and tables."
         actions={
-          <div className="flex flex-wrap rounded-lg border border-slate-800 bg-[#141821] p-1">
-            {[
-              { key: "summarize", label: "Summarize", icon: BookOpen },
-              { key: "explain", label: "Explain Simply", icon: Lightbulb },
-              { key: "extract", label: "Extract Key Info", icon: Cpu },
-            ].map((t) => {
-              const Icon = t.icon;
-              return (
-                <button
-                  key={t.key}
-                  onClick={() => setTab(t.key as typeof tab)}
-                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                    tab === t.key ? "bg-[#6366F1] text-white" : "text-[#94A3B8] hover:text-[#F8FAFC]"
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {t.label}
-                </button>
-              );
-            })}
-          </div>
+          <Tabs
+            ariaLabel="Document intelligence mode"
+            value={tab}
+            onChange={(next) => setTab(next)}
+            options={[
+              { value: "summarize", label: "Summarize", icon: <BookOpen className="h-3.5 w-3.5" /> },
+              { value: "explain", label: "Explain Simply", icon: <Lightbulb className="h-3.5 w-3.5" /> },
+              { value: "extract", label: "Extract Key Info", icon: <Cpu className="h-3.5 w-3.5" /> },
+            ]}
+          />
         }
       />
 
-      <Card className="p-5 space-y-4">
+      <Card className="space-y-4 p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-xs font-medium uppercase tracking-wider text-[#94A3B8]">
+          <div className="fs-eyebrow text-text-muted">
             Choose Ready File{tab === "summarize" ? "s" : ""}
           </div>
           {docs.length > 0 && selectedIds.length === 0 && (
-            <span className="text-xs text-amber-300">Click a file below to enable generation</span>
+            <span className="text-xs text-warning-text">Click a file below to enable generation</span>
           )}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -91,36 +81,37 @@ export const SummarizerPage: React.FC = () => {
             return (
               <button
                 key={d.id}
+                type="button"
                 onClick={() => (tab === "summarize" ? toggleDoc(d.id) : setSelectedIds([d.id]))}
-                className={`max-w-full truncate rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`max-w-full truncate rounded-lg border px-4 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright ${
                   active
-                    ? "border-[#6366F1] bg-[#6366F1]/15 text-[#F8FAFC]"
-                    : "border-slate-800 bg-[#0B0D12] text-[#94A3B8] hover:border-slate-700"
+                    ? "border-brand/60 bg-brand/15 text-text-primary"
+                    : "border-subtle bg-canvas text-text-muted hover:border-strong hover:text-text-primary"
                 }`}
               >
                 {d.filename}
               </button>
             );
           })}
-          {docs.length === 0 && <span className="text-sm text-[#94A3B8]">No indexed documents available.</span>}
+          {docs.length === 0 && <span className="text-sm text-text-muted">No indexed documents available.</span>}
         </div>
 
         {tab === "summarize" && (
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-4">
             <Select value={summaryMode} aria-label="Summary format" onChange={(e) => setSummaryMode(e.target.value)}>
               <option value="executive">Executive Summary</option>
               <option value="short">Short Summary</option>
               <option value="detailed">Detailed Summary</option>
               <option value="chapter">Chapter-Wise Summary</option>
               <option value="section">Section-Wise Summary</option>
-              <option value="takeaways">Key Takeaways & Findings</option>
+              <option value="takeaways">Key Takeaways &amp; Findings</option>
             </Select>
             <SparkWrapper disabled={selectedIds.length === 0 || summarizeMut.isPending}>
               <Button
                 disabled={selectedIds.length === 0 || summarizeMut.isPending}
+                loading={summarizeMut.isPending}
                 onClick={() => summarizeMut.mutate()}
               >
-                {summarizeMut.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
                 Generate Summary
               </Button>
             </SparkWrapper>
@@ -128,8 +119,8 @@ export const SummarizerPage: React.FC = () => {
         )}
 
         {tab === "explain" && (
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-3">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-4">
               <Select value={explainMode} aria-label="Explanation mode" onChange={(e) => setExplainMode(e.target.value)}>
                 <option value="beginner">Explain Like I Am a Beginner</option>
                 <option value="simple">Simple English</option>
@@ -142,9 +133,9 @@ export const SummarizerPage: React.FC = () => {
               <SparkWrapper disabled={selectedIds.length === 0 || explainMut.isPending}>
                 <Button
                   disabled={selectedIds.length === 0 || explainMut.isPending}
+                  loading={explainMut.isPending}
                   onClick={() => explainMut.mutate()}
                 >
-                  {explainMut.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
                   Generate Explanation
                 </Button>
               </SparkWrapper>
@@ -159,14 +150,14 @@ export const SummarizerPage: React.FC = () => {
         )}
 
         {tab === "extract" && (
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <SparkWrapper disabled={selectedIds.length === 0 || extractMut.isPending}>
               <Button
                 disabled={selectedIds.length === 0 || extractMut.isPending}
+                loading={extractMut.isPending}
                 onClick={() => extractMut.mutate()}
               >
-                {extractMut.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-                Extract Entities, Dates, Numbers & Tables
+                Extract Entities, Dates, Numbers &amp; Tables
               </Button>
             </SparkWrapper>
           </div>
@@ -182,17 +173,26 @@ export const SummarizerPage: React.FC = () => {
       )}
 
       {tab === "extract" && extractMut.data?.structured_data && (
-        <AnimatedContent trigger="mount" distance={14} duration={0.35}>
-          <Card className="p-5 space-y-4">
-            <h3 className="text-sm font-semibold text-[#F8FAFC]">Structured Entities & Quantitative Data</h3>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <MotionReveal distance={12} duration={0.26}>
+          <Card className="space-y-4 p-4 sm:p-6">
+            <h3 className="fs-h3 text-text-primary">
+              Structured Entities &amp; Quantitative Data
+            </h3>
+            <div className="fs-grid">
               {(["organizations", "names", "dates", "financial", "numbers"] as const).map((cat) => {
                 const items = (extractMut.data.structured_data[cat] as string[]) ?? [];
                 return (
-                  <Card key={cat} interactive className="!p-3" style={{ "--spotlight-card-surface": "#0B0D12" } as React.CSSProperties}>
-                    <div className="mb-2 text-xs font-semibold uppercase text-[#94A3B8]">{cat}</div>
+                  <Card
+                    key={cat}
+                    interactive
+                    className="col-span-full sm:col-span-4"
+                    style={{ "--spotlight-card-surface": "var(--fs-canvas)" } as React.CSSProperties}
+                  >
+                    <div className="fs-eyebrow mb-2 text-text-muted">
+                      {cat}
+                    </div>
                     {items.length === 0 ? (
-                      <span className="text-xs text-[#94A3B8]">None detected</span>
+                      <span className="text-xs text-text-muted">None detected</span>
                     ) : (
                       <div className="flex flex-wrap gap-1.5">
                         {items.slice(0, 15).map((val) => (
@@ -205,7 +205,7 @@ export const SummarizerPage: React.FC = () => {
               })}
             </div>
           </Card>
-        </AnimatedContent>
+        </MotionReveal>
       )}
     </div>
   );

@@ -12,14 +12,12 @@ import { ToastViewport } from "@/components/ui/ToastViewport";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { useAppStore } from "@/store/useAppStore";
-import Aurora from "@/components/reactbits/Aurora";
-import DotGrid from "@/components/reactbits/DotGrid";
+import { ThemeAwareBackground } from "./ThemeAwareBackground";
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { pathname } = useLocation();
   const isViewerRoute = pathname.startsWith("/viewer");
   const { theme, setTheme } = useTheme();
-  const isLight = theme === "light";
   const toasts = useAppStore((s) => s.toasts);
   const dismissToast = useAppStore((s) => s.dismissToast);
   const viewerTarget = useAppStore((s) => s.viewerTarget);
@@ -53,45 +51,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           <Sidebar mobile onNavigate={() => setMobileNavOpen(false)} />
         </Drawer>
 
-        {/* Main viewport with isolated dark canvas + React Bits Aurora & DotGrid */}
+        {/* Main viewport with isolated canvas + theme-aware Aurora & dot-matrix reveal */}
         <div className="relative isolate z-10 flex min-w-0 flex-1 flex-col overflow-hidden bg-canvas">
-          {!isViewerRoute && (
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-              <Aurora
-                colorStops={
-                  isLight
-                    ? ["#F0FDFA", "#CCFBF1", "#99F6E4", "#5EEAD4"]
-                    : ["#0D131F", "#0F766E", "#14B8A6", "#5EEAD4"]
-                }
-                amplitude={0.95}
-                blend={0.55}
-                speed={0.45}
-                height={0.55}
-                scale={1.05}
-                glow={isLight ? 0.25 : 0.45}
-                layers={2}
-                direction="top"
-                mouseInteraction={true}
-                intro={false}
-                lightMode={isLight}
-                opacity={isLight ? 0.45 : 0.42}
-              />
-              <div className="absolute inset-0">
-                <DotGrid
-                  dotSize={2.2}
-                  gap={32}
-                  baseColor={isLight ? "#CBD5E1" : "#243047"}
-                  activeColor={isLight ? "#0D9488" : "#5EEAD4"}
-                  proximity={100}
-                  opacity={isLight ? 0.36 : 0.22}
-                  fade={0.95}
-                  mouseInteraction={true}
-                  clickShock={false}
-                  intro={false}
-                />
-              </div>
-            </div>
-          )}
+          {!isViewerRoute && <ThemeAwareBackground variant="absolute" />}
 
           {/* Mobile & Tablet top header (< 1024px) */}
           <header className="relative z-10 flex shrink-0 items-center justify-between border-b border-subtle bg-surface/95 py-4 backdrop-blur-sm lg:hidden" style={{ paddingInline: "var(--fs-grid-margin)" }}>

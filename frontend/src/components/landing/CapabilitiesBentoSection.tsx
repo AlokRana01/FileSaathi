@@ -182,7 +182,7 @@ export const CapabilitiesBentoSection: React.FC<CapabilitiesBentoSectionProps> =
       <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
           <p className="fs-eyebrow text-brand-bright">Capabilities</p>
-          <h2 id="capabilities-bento-heading" className="fs-h1 mt-2 text-text-primary">
+          <h2 id="capabilities-bento-heading" className="fs-h1 mt-2 font-semibold text-text-primary">
             <Text3DFlip>Everything you need to understand documents</Text3DFlip>
           </h2>
           <p className="fs-small mt-2 text-text-muted">

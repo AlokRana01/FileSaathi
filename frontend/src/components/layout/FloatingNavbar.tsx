@@ -14,7 +14,6 @@ import {
   getUserInitials,
   INSIGHTS_NAV_ITEM,
   PRIMARY_NAV_ITEMS,
-  SETTINGS_NAV_ITEM,
   TOOLS_MENU_ITEMS,
   type ToolIconKey,
 } from "./navConfig";
@@ -167,12 +166,10 @@ export const FloatingNavbar: React.FC = () => {
   };
 
   const { triggerRipple: toolsRipple, rippleEl: toolsRippleEl } = useClickRipple();
-  const { triggerRipple: settingsRipple, rippleEl: settingsRippleEl } = useClickRipple();
   const { triggerRipple: accountRipple, rippleEl: accountRippleEl } = useClickRipple();
 
   const activeKey = getActiveNavKey(pathname);
   const toolsActive = activeKey === "tools";
-  const settingsActive = activeKey === "settings";
   const initials = getUserInitials(user?.display_name, user?.email);
 
   // Close menus on route change
@@ -389,14 +386,14 @@ export const FloatingNavbar: React.FC = () => {
                   exit={{ opacity: 0, y: -6, scale: 0.96 }}
                   transition={{ duration: 0.18, ease: EASE_OUT }}
                   style={{ transformOrigin: "top center" }}
-                  className="pointer-events-auto relative w-[520px] max-w-[calc(100vw-2rem)] rounded-2xl border border-strong bg-surface-elevated/95 p-3 shadow-elevated backdrop-blur-md before:absolute before:-top-3 before:inset-x-0 before:h-3 before:content-['']"
+                  className="pointer-events-auto relative w-[540px] max-w-[calc(100vw-2rem)] rounded-2xl border border-strong/80 bg-surface-elevated p-4 shadow-elevated before:absolute before:-top-3 before:inset-x-0 before:h-3 before:content-['']"
                 >
-                  <div className="mb-2.5 flex items-center justify-between px-1">
+                  <div className="mb-3 flex items-center justify-between border-b border-subtle px-0.5 pb-2.5">
                     <span className="fs-eyebrow text-text-muted">Document Tools</span>
                     <span className="fs-caption text-text-muted">3 AI workflows</span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-2 gap-3">
                     {TOOLS_MENU_ITEMS.map((item, idx) => {
                       const itemActive =
                         pathname === item.to || pathname.startsWith(`${item.to}/`);
@@ -421,21 +418,21 @@ export const FloatingNavbar: React.FC = () => {
                             aria-current={itemActive ? "page" : undefined}
                             onClick={() => setOpenMenu(null)}
                             className={cn(
-                              "fs-press group/tool flex h-full rounded-xl border p-3 transition-colors duration-[var(--fs-duration-fast)]",
+                              "fs-press group/tool flex h-full rounded-xl border p-4 transition-colors duration-[var(--fs-duration-fast)]",
                               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright",
                               isWide
-                                ? "flex-row items-center justify-between gap-3.5"
-                                : "flex-col justify-between gap-2.5",
+                                ? "flex-row items-center justify-between gap-4"
+                                : "flex-col justify-between gap-4",
                               itemActive
-                                ? "border-brand/45 bg-brand/10"
-                                : "border-subtle bg-canvas/55 hover:border-brand/40 hover:bg-surface-hover"
+                                ? "border-brand/50 bg-brand/10"
+                                : "border-subtle bg-canvas hover:border-brand/40 hover:bg-surface-hover"
                             )}
                           >
-                            <div className={cn("flex min-w-0", isWide ? "items-center gap-3" : "flex-col gap-2.5")}>
+                            <div className={cn("flex min-w-0", isWide ? "items-center gap-3.5" : "flex-col gap-3")}>
                               <span
                                 aria-hidden="true"
                                 className={cn(
-                                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-transform duration-[var(--fs-duration-fast)] group-hover/tool:scale-105",
+                                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition-transform duration-[var(--fs-duration-fast)] group-hover/tool:scale-105",
                                   itemActive
                                     ? "border-brand/45 bg-brand/15 text-brand-bright"
                                     : "border-brand/30 bg-brand/10 text-brand-bright"
@@ -444,10 +441,10 @@ export const FloatingNavbar: React.FC = () => {
                                 <Icon className="h-4 w-4" />
                               </span>
                               <div className="min-w-0">
-                                <div className="font-display text-sm font-semibold tracking-tight text-text-primary">
+                                <div className="font-display text-sm font-medium leading-snug tracking-tight text-text-primary">
                                   {item.label}
                                 </div>
-                                <p className="fs-caption mt-0.5 leading-snug text-text-muted">
+                                <p className="fs-caption mt-1 leading-relaxed text-text-muted">
                                   {item.description}
                                 </p>
                               </div>
@@ -455,7 +452,7 @@ export const FloatingNavbar: React.FC = () => {
 
                             <span
                               className={cn(
-                                "inline-flex shrink-0 items-center gap-1 text-xs font-medium",
+                                "inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium",
                                 itemActive ? "text-brand-bright" : "text-brand-bright/90 group-hover/tool:text-brand-bright"
                               )}
                             >
@@ -483,40 +480,6 @@ export const FloatingNavbar: React.FC = () => {
 
         {/* Divider */}
         <span aria-hidden="true" className="mx-1.5 h-5 w-px bg-[var(--fs-border)]" />
-
-        {/* Settings circular button */}
-        <Link
-          to={SETTINGS_NAV_ITEM.to}
-          aria-label="Settings"
-          title="Settings"
-          aria-current={settingsActive ? "page" : undefined}
-          onClick={(e) => {
-            settingsRipple(e);
-            setOpenMenu(null);
-          }}
-          className={cn(
-            "floating-nav-item group relative inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border select-none",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
-            settingsActive
-              ? "border-brand-bright/50 text-white"
-              : "border-subtle bg-surface-elevated text-text-secondary hover:text-text-primary"
-          )}
-        >
-          {settingsActive && (
-            <motion.span
-              layoutId="floating-nav-active-pill"
-              transition={{ duration: 0.22, ease: EASE_OUT }}
-              aria-hidden="true"
-              className="absolute inset-0 rounded-full bg-brand-deep/85"
-            />
-          )}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-full bg-text-primary/[0.08] opacity-0 transition-opacity duration-150 group-hover:opacity-100"
-          />
-          {settingsRippleEl}
-          <SlidersHorizontal className="relative z-10 h-4 w-4" />
-        </Link>
 
         {/* Animated Dark / Light Theme Toggle */}
         <AnimatedThemeToggler
@@ -570,7 +533,7 @@ export const FloatingNavbar: React.FC = () => {
                 exit={{ opacity: 0, y: -6, scale: 0.96 }}
                 transition={{ duration: 0.18, ease: EASE_OUT }}
                 style={{ transformOrigin: "top right" }}
-                className="absolute right-0 top-[calc(100%+12px)] z-40 min-w-[230px] rounded-2xl border border-strong bg-surface-elevated/95 p-2 shadow-elevated backdrop-blur-md"
+                className="absolute right-0 top-[calc(100%+12px)] z-40 min-w-[230px] rounded-2xl border border-strong/80 bg-surface-elevated p-2 shadow-elevated"
               >
                 {user && (
                   <motion.div

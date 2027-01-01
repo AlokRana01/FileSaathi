@@ -445,7 +445,7 @@ export const ChatPage: React.FC = () => {
               Chats &amp; Docs
             </Button>
             <div className="min-w-0">
-              <h1 className="fs-h2 text-text-primary leading-tight">
+              <h1 className="fs-h2 font-bold text-text-primary leading-tight">
                 <Text3DFlip>
                   {activeConv?.title === "New Document Chat" || !activeConv?.title
                     ? "Ask AI About Your Documents"

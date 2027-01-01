@@ -56,10 +56,11 @@ function paletteFor(variant: BrandVariant) {
   }
 }
 
-const MarkPaths: React.FC<{ variant: BrandVariant; favicon?: boolean }> = ({
-  variant,
-  favicon = false,
-}) => {
+const MarkPaths: React.FC<{
+  variant: BrandVariant;
+  favicon?: boolean;
+  animated?: boolean;
+}> = ({ variant, favicon = false, animated = false }) => {
   const p = paletteFor(variant);
   const isMono = variant.startsWith("mono-");
   const top = favicon ? FAV_TOP : TOP_DIAMOND;
@@ -68,10 +69,28 @@ const MarkPaths: React.FC<{ variant: BrandVariant; favicon?: boolean }> = ({
   const spark = favicon ? FAV_SPARK : SPARK_STD;
   return (
     <>
-      <path d={bot} fill={p.bot} fillOpacity={isMono ? 0.48 : 1} />
-      <path d={mid} fill={p.mid} fillOpacity={isMono ? 0.72 : 1} />
-      <path d={top} fill={p.top} />
-      <path d={spark} fill={p.spark} />
+      <path
+        d={bot}
+        fill={p.bot}
+        fillOpacity={isMono ? 0.48 : 1}
+        className={animated ? "fs-logo-layer fs-logo-bot" : undefined}
+      />
+      <path
+        d={mid}
+        fill={p.mid}
+        fillOpacity={isMono ? 0.72 : 1}
+        className={animated ? "fs-logo-layer fs-logo-mid" : undefined}
+      />
+      <path
+        d={top}
+        fill={p.top}
+        className={animated ? "fs-logo-layer fs-logo-top" : undefined}
+      />
+      <path
+        d={spark}
+        fill={p.spark}
+        className={animated ? "fs-logo-spark" : undefined}
+      />
     </>
   );
 };
@@ -97,8 +116,9 @@ export const FileSaathiMark: React.FC<{
 export const FileSaathiLogoHorizontal: React.FC<{
   variant?: BrandVariant;
   height?: number;
+  animated?: boolean;
   className?: string;
-}> = ({ variant = "dark", height = 36, className }) => {
+}> = ({ variant = "dark", height = 36, animated = false, className }) => {
   const p = paletteFor(variant);
   const width = Math.round((264 / 68) * height);
   return (
@@ -108,11 +128,11 @@ export const FileSaathiLogoHorizontal: React.FC<{
       height={height}
       viewBox="0 0 264 68"
       fill="none"
-      className={className}
+      className={[animated ? "fs-logo-animated" : "", className ?? ""].filter(Boolean).join(" ")}
       aria-label="FileSaathi logo"
     >
       <g transform="translate(6,2)">
-        <MarkPaths variant={variant} />
+        <MarkPaths variant={variant} animated={animated} />
       </g>
       <text
         x="74"
@@ -121,6 +141,7 @@ export const FileSaathiLogoHorizontal: React.FC<{
         fontSize="40"
         fontWeight="700"
         letterSpacing="-0.8"
+        className={animated ? "fs-logo-wordmark" : undefined}
       >
         <tspan fill={p.file}>File</tspan>
         <tspan fill={p.saathi}>Saathi</tspan>

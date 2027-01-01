@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
-import { MotionConfig } from "motion/react";
-import { FileCheck2, Lock, Mail, MessageSquareText, ShieldCheck, UploadCloud, User as UserIcon } from "lucide-react";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import { ArrowRight, FileCheck2, Lock, Mail, MessageSquareText, ShieldCheck, UploadCloud, User as UserIcon } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
 import { FileSaathiLogoHorizontal } from "@/components/brand/FileSaathiBrandMarks";
@@ -12,8 +12,9 @@ import { CapabilitiesBentoSection } from "@/components/landing/CapabilitiesBento
 import { Footer } from "@/components/layout/Footer";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { useTheme } from "@/components/theme/ThemeProvider";
-import Aurora from "@/components/reactbits/Aurora";
-import DotGrid from "@/components/reactbits/DotGrid";
+import { ThemeAwareBackground } from "@/components/layout/ThemeAwareBackground";
+
+const AUTH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const VALUE_POINTS = [
   {
@@ -37,7 +38,6 @@ export const AuthPage: React.FC = () => {
   const setUser = useAppStore((s) => s.setUser);
   const showToast = useAppStore((s) => s.showToast);
   const { theme, setTheme } = useTheme();
-  const isLight = theme === "light";
 
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
@@ -102,47 +102,13 @@ export const AuthPage: React.FC = () => {
           />
         </div>
 
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-          <Aurora
-            colorStops={
-              isLight
-                ? ["#F0FDFA", "#CCFBF1", "#99F6E4", "#5EEAD4"]
-                : ["#0D131F", "#0F766E", "#14B8A6", "#5EEAD4"]
-            }
-            amplitude={0.95}
-            blend={0.55}
-            speed={0.45}
-            height={0.55}
-            scale={1.05}
-            glow={isLight ? 0.25 : 0.45}
-            layers={2}
-            direction="top"
-            mouseInteraction={true}
-            intro={false}
-            lightMode={isLight}
-            opacity={isLight ? 0.45 : 0.42}
-          />
-          <div className="absolute inset-0">
-            <DotGrid
-              dotSize={2.2}
-              gap={32}
-              baseColor={isLight ? "#CBD5E1" : "#243047"}
-              activeColor={isLight ? "#0D9488" : "#5EEAD4"}
-              proximity={100}
-              opacity={isLight ? 0.36 : 0.22}
-              fade={0.95}
-              mouseInteraction={true}
-              clickShock={false}
-              intro={false}
-            />
-          </div>
-        </div>
+        <ThemeAwareBackground variant="fixed" />
 
         <div className="fs-container relative z-10 flex-1">
           <div className="fs-grid items-center">
             {/* Left: Concise product identity & purpose */}
             <BlurFade delay={0.04} duration={0.42} offset={10} direction="up" blur="6px" className="col-span-full flex flex-col items-center text-center lg:col-span-6 lg:items-start lg:text-left">
-              <FileSaathiLogoHorizontal variant={theme} height={34} />
+              <FileSaathiLogoHorizontal variant={theme} height={46} animated />
               <p className="fs-eyebrow mt-4 text-brand-bright">
                 Ask. Explore. Understand.
               </p>
@@ -180,15 +146,26 @@ export const AuthPage: React.FC = () => {
             {/* Right: Primary authentication card */}
             <BlurFade delay={0.12} duration={0.44} offset={12} direction="up" blur="6px" className="col-span-full mx-auto w-full max-w-md lg:col-span-5 lg:col-start-8 lg:mx-0 lg:max-w-none">
               <Card className="space-y-6 border-strong/70 bg-surface p-6 shadow-elevated">
-              <div className="space-y-1">
-                <h2 className="fs-h2 text-text-primary">
-                  {mode === "login" ? "Sign in to your workspace" : "Create your workspace"}
-                </h2>
-                <p className="fs-caption text-text-muted">
-                  {mode === "login"
-                    ? "Pick up where you left off with your uploaded documents."
-                    : "Start organizing and querying your files privately."}
-                </p>
+              <div className="relative min-h-[54px] overflow-hidden">
+                <AnimatePresence initial={false}>
+                  <motion.div
+                    key={mode}
+                    initial={{ opacity: 0, y: mode === "register" ? 10 : -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: mode === "register" ? -10 : 10, position: "absolute", top: 0, left: 0, right: 0 }}
+                    transition={{ duration: 0.28, ease: AUTH_EASE }}
+                    className="space-y-1"
+                  >
+                    <h2 className="fs-h2 text-text-primary">
+                      {mode === "login" ? "Sign in to your workspace" : "Create your workspace"}
+                    </h2>
+                    <p className="fs-caption text-text-muted">
+                      {mode === "login"
+                        ? "Pick up where you left off with your uploaded documents."
+                        : "Start organizing and querying your files privately."}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
               </div>
 
               <Tabs
@@ -205,28 +182,39 @@ export const AuthPage: React.FC = () => {
                 ]}
               />
 
-              <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
-                {mode === "register" && (
-                  <div>
-                    <label htmlFor="auth-display-name" className="fs-label mb-1.5 block text-text-secondary">
-                      Full Name
-                    </label>
-                    <div className="relative">
-                      <UserIcon className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-text-muted" aria-hidden="true" />
-                      <Input
-                        id="auth-display-name"
-                        type="text"
-                        value={displayName}
-                        onChange={(e) => setDisplayName(e.target.value)}
-                        placeholder="Alex Morgan"
-                        autoComplete="name"
-                        className="h-10 pl-9"
-                      />
-                    </div>
-                  </div>
-                )}
+              <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col">
+                <AnimatePresence initial={false}>
+                  {mode === "register" && (
+                    <motion.div
+                      key="full-name-field"
+                      initial={{ height: 0, opacity: 0, y: -6 }}
+                      animate={{ height: "auto", opacity: 1, y: 0 }}
+                      exit={{ height: 0, opacity: 0, y: -6 }}
+                      transition={{ duration: 0.32, ease: AUTH_EASE }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pb-4">
+                        <label htmlFor="auth-display-name" className="fs-label mb-1.5 block text-text-secondary">
+                          Full Name
+                        </label>
+                        <div className="relative">
+                          <UserIcon className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-text-muted" aria-hidden="true" />
+                          <Input
+                            id="auth-display-name"
+                            type="text"
+                            value={displayName}
+                            onChange={(e) => setDisplayName(e.target.value)}
+                            placeholder="Alex Morgan"
+                            autoComplete="name"
+                            className="h-10 pl-9"
+                          />
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
-                <div>
+                <div className="mb-4">
                   <label htmlFor="auth-email" className="fs-label mb-1.5 block text-text-secondary">
                     Email Address
                   </label>
@@ -246,7 +234,7 @@ export const AuthPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div>
+                <div className="mb-4">
                   <label htmlFor="auth-password" className="fs-label mb-1.5 block text-text-secondary">
                     Password
                   </label>
@@ -265,18 +253,62 @@ export const AuthPage: React.FC = () => {
                   </div>
                 </div>
 
-                {errorMsg && (
-                  <div
-                    role="alert"
-                    className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger-text"
-                  >
-                    {errorMsg}
-                  </div>
-                )}
+                <AnimatePresence initial={false}>
+                  {errorMsg && (
+                    <motion.div
+                      key="auth-error"
+                      role="alert"
+                      initial={{ height: 0, opacity: 0, y: -4 }}
+                      animate={{ height: "auto", opacity: 1, y: 0 }}
+                      exit={{ height: 0, opacity: 0, y: -4 }}
+                      transition={{ duration: 0.22, ease: AUTH_EASE }}
+                      className="overflow-hidden"
+                    >
+                      <div className="mb-4 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger-text">
+                        {errorMsg}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
-                <Button type="submit" loading={submitting} size="lg" className="w-full">
-                  {submitting ? "Please wait..." : mode === "login" ? "Sign In to Workspace" : "Create Account"}
-                </Button>
+                <div
+                  className="fs-auth-cta-shell w-full"
+                  data-mode={mode}
+                  data-disabled={submitting ? "true" : "false"}
+                >
+                  <Button
+                    type="submit"
+                    loading={submitting}
+                    size="lg"
+                    className={`relative z-10 w-full overflow-hidden ${
+                      mode === "register"
+                        ? "rounded-[calc(var(--fs-radius-md)-1.5px)] border-transparent hover:border-transparent"
+                        : "active:scale-[0.97]"
+                    }`}
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={submitting ? "loading" : mode}
+                        initial={{ opacity: 0, y: 5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -5 }}
+                        transition={{ duration: 0.18, ease: AUTH_EASE }}
+                        className="inline-flex items-center justify-center gap-2"
+                      >
+                        {submitting ? (
+                          "Please wait..."
+                        ) : mode === "login" ? (
+                          <>
+                            <span>Sign In to Workspace</span>
+                            <ArrowRight className="fs-auth-arrow h-4 w-4 shrink-0" aria-hidden="true" />
+                          </>
+                        ) : (
+                          "Create Account"
+                        )}
+                      </motion.span>
+                    </AnimatePresence>
+                  </Button>
+                </div>
               </form>
 
               <div className="fs-caption flex items-center justify-center gap-2 border-t border-subtle pt-4 text-text-muted">

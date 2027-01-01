@@ -45,7 +45,7 @@ export default {
         brand: "var(--fs-border-brand)",
       },
       fontFamily: {
-        display: ["Space Grotesk", "Inter", "system-ui", "-apple-system", "sans-serif"],
+        display: ["Satoshi", "Inter", "system-ui", "-apple-system", "sans-serif"],
         sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
       },
       borderRadius: {

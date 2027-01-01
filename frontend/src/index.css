@@ -4,7 +4,16 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Self-hosted Space Grotesk (CSP font-src 'self' compliant) */
+/* Self-hosted Satoshi Variable (300-900) for headings — CSP font-src 'self' compliant */
+@font-face {
+  font-family: "Satoshi";
+  src: url("./assets/fonts/Satoshi-Variable.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Self-hosted Space Grotesk retained for FileSaathi SVG brand wordmark */
 @font-face {
   font-family: "Space Grotesk";
   src: url("./assets/fonts/SpaceGrotesk-Medium.ttf") format("truetype");
@@ -90,7 +99,7 @@
     font-size: var(--fs-text-h1);
     line-height: var(--fs-lh-h1);
     letter-spacing: var(--fs-ls-h1);
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .fs-h2 {
@@ -106,7 +115,7 @@
     font-size: var(--fs-text-h3);
     line-height: var(--fs-lh-h3);
     letter-spacing: var(--fs-ls-h3);
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .fs-kpi {
@@ -288,6 +297,257 @@
   .nav-ripple,
   .fs-ripple-wave {
     opacity: 0 !important;
+  }
+}
+
+/* Theme-Aware Interactive Dot-Matrix Background (inspired by techdataseeders.com) */
+.fs-bg-dots-base {
+  background-image: radial-gradient(circle, var(--fs-bg-dot-base) 1px, transparent 1px);
+  background-size: 20px 20px;
+  opacity: var(--fs-bg-dot-base-opacity);
+}
+
+.fs-bg-dots-reveal {
+  background-image:
+    radial-gradient(circle, var(--fs-bg-dot-reveal) 1.15px, transparent 1.15px),
+    radial-gradient(circle, var(--fs-bg-dot-reveal-secondary) 1px, transparent 1px);
+  background-size: 20px 20px, 40px 40px;
+  background-position: 0 0, 10px 10px;
+  opacity: calc(var(--fs-bg-dot-active, 0) * var(--fs-bg-dot-reveal-opacity));
+  transition: opacity 280ms var(--fs-ease-out);
+  -webkit-mask-image: radial-gradient(
+    220px circle at var(--fs-mx, -999px) var(--fs-my, -999px),
+    #000 0%,
+    rgba(0, 0, 0, 0.55) 45%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    220px circle at var(--fs-mx, -999px) var(--fs-my, -999px),
+    #000 0%,
+    rgba(0, 0, 0, 0.55) 45%,
+    transparent 100%
+  );
+  will-change: opacity;
+}
+
+.fs-bg-spotlight {
+  background: radial-gradient(
+    360px circle at var(--fs-mx, -999px) var(--fs-my, -999px),
+    var(--fs-bg-dot-spotlight) 0%,
+    transparent 72%
+  );
+  opacity: calc(var(--fs-bg-dot-active, 0) * var(--fs-bg-dot-spotlight-opacity));
+  transition: opacity 320ms var(--fs-ease-out);
+  will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-bg-dots-reveal,
+  .fs-bg-spotlight {
+    display: none;
+  }
+}
+
+/* Auth Submit Buttons: Sign In arrow slide + Create Account shimmer border & lift */
+@keyframes fs-shimmer-spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.fs-auth-cta-shell {
+  position: relative;
+  border-radius: var(--fs-radius-md);
+  padding: 1.5px;
+  overflow: hidden;
+  background-color: transparent;
+  transition:
+    transform var(--fs-duration-base) var(--fs-ease-out),
+    box-shadow var(--fs-duration-base) var(--fs-ease-out),
+    background-color var(--fs-duration-base) var(--fs-ease-out);
+}
+
+.fs-auth-cta-shell::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 240%;
+  aspect-ratio: 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 265deg,
+    var(--fs-shimmer-core) 315deg,
+    var(--fs-shimmer-peak) 342deg,
+    transparent 360deg
+  );
+  transform: translate(-50%, -50%) rotate(0deg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms var(--fs-ease-out);
+}
+
+.fs-auth-cta-shell[data-mode="register"] {
+  background-color: var(--fs-shimmer-track);
+}
+
+.fs-auth-cta-shell[data-mode="register"]::before {
+  opacity: 1;
+  animation: fs-shimmer-spin 3.2s linear infinite;
+}
+
+.fs-auth-cta-shell[data-mode="register"]:hover:not([data-disabled="true"]) {
+  transform: translateY(-2px);
+  box-shadow: var(--fs-shimmer-shadow-hover);
+}
+
+.fs-auth-cta-shell[data-mode="register"]:active:not([data-disabled="true"]) {
+  transform: translateY(0) scale(0.985);
+}
+
+.fs-auth-arrow {
+  transition: transform 170ms var(--fs-ease-out);
+}
+
+.fs-auth-cta-shell[data-mode="login"]:hover:not([data-disabled="true"]) .fs-auth-arrow {
+  transform: translateX(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-auth-cta-shell,
+  .fs-auth-cta-shell::before,
+  .fs-auth-arrow {
+    transition: none !important;
+  }
+  .fs-auth-cta-shell[data-mode="register"]::before {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+  .fs-auth-cta-shell[data-mode="register"] {
+    background-color: var(--fs-shimmer-core);
+  }
+  .fs-auth-cta-shell[data-mode="register"]:hover:not([data-disabled="true"]),
+  .fs-auth-cta-shell[data-mode="register"]:active:not([data-disabled="true"]),
+  .fs-auth-cta-shell[data-mode="login"]:hover:not([data-disabled="true"]) .fs-auth-arrow {
+    transform: none !important;
+  }
+}
+
+/* Animated FileSaathi Logo (opt-in on Authentication page) */
+@keyframes fs-logo-layer-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fs-logo-top-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes fs-logo-spark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-25deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes fs-logo-spark-twinkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.12) rotate(12deg);
+    opacity: 0.88;
+  }
+}
+
+@keyframes fs-logo-word-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fs-logo-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.fs-logo-animated {
+  overflow: visible;
+  will-change: transform;
+  animation: fs-logo-float 3.8s ease-in-out 500ms infinite;
+}
+
+.fs-logo-animated .fs-logo-layer {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.fs-logo-animated .fs-logo-bot {
+  animation: fs-logo-layer-in 420ms var(--fs-ease-out) both;
+}
+
+.fs-logo-animated .fs-logo-mid {
+  animation: fs-logo-layer-in 440ms var(--fs-ease-out) 80ms both;
+}
+
+.fs-logo-animated .fs-logo-top {
+  animation:
+    fs-logo-layer-in 460ms var(--fs-ease-out) 160ms both,
+    fs-logo-top-float 3.2s ease-in-out 650ms infinite;
+}
+
+.fs-logo-animated .fs-logo-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    fs-logo-spark-in 440ms var(--fs-ease-out) 260ms both,
+    fs-logo-spark-twinkle 2.8s ease-in-out 720ms infinite;
+}
+
+.fs-logo-animated .fs-logo-wordmark {
+  animation: fs-logo-word-in 480ms var(--fs-ease-out) 140ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-logo-animated,
+  .fs-logo-animated .fs-logo-bot,
+  .fs-logo-animated .fs-logo-mid,
+  .fs-logo-animated .fs-logo-top,
+  .fs-logo-animated .fs-logo-spark,
+  .fs-logo-animated .fs-logo-wordmark {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
   }
 }
 

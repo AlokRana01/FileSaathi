@@ -1,7 +1,7 @@
 /* FileSaathi Shared Design Tokens (Theme-Independent Layout, Type, Spacing, Motion) */
 :root {
   /* Typography Families */
-  --fs-font-display: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+  --fs-font-display: "Satoshi", "Inter", system-ui, -apple-system, sans-serif;
   --fs-font-sans: "Inter", system-ui, -apple-system, sans-serif;
 
   /* Interaction Timing & Easing */
@@ -160,6 +160,21 @@ html.dark {
   /* Scrollbar */
   --fs-scroll-thumb: #243047;
   --fs-scroll-thumb-hover: #334361;
+
+  /* Theme-Aware Interactive Dot-Matrix Background */
+  --fs-bg-dot-base: rgba(148, 163, 184, 0.16);
+  --fs-bg-dot-reveal: rgba(94, 234, 212, 0.68);
+  --fs-bg-dot-reveal-secondary: rgba(20, 184, 166, 0.28);
+  --fs-bg-dot-spotlight: rgba(20, 184, 166, 0.10);
+  --fs-bg-dot-base-opacity: 0.72;
+  --fs-bg-dot-reveal-opacity: 0.92;
+  --fs-bg-dot-spotlight-opacity: 0.85;
+
+  /* Create Account Shimmer Border CTA */
+  --fs-shimmer-track: rgba(20, 184, 166, 0.36);
+  --fs-shimmer-core: #14b8a6;
+  --fs-shimmer-peak: #5eead4;
+  --fs-shimmer-shadow-hover: 0 8px 22px -10px rgba(20, 184, 166, 0.55);
 }
 
 /* FileSaathi Light Theme — clean neutral SaaS surfaces with WCAG AA+ teal & gold accents */
@@ -240,4 +255,19 @@ html.light,
   /* Light Scrollbar */
   --fs-scroll-thumb: #cbd5e1;
   --fs-scroll-thumb-hover: #94a3b8;
+
+  /* Theme-Aware Interactive Dot-Matrix Background (subtle, calm on #F4F7FA) */
+  --fs-bg-dot-base: rgba(100, 116, 139, 0.24);
+  --fs-bg-dot-reveal: rgba(15, 118, 110, 0.44);
+  --fs-bg-dot-reveal-secondary: rgba(94, 234, 212, 0.34);
+  --fs-bg-dot-spotlight: rgba(13, 148, 136, 0.055);
+  --fs-bg-dot-base-opacity: 0.62;
+  --fs-bg-dot-reveal-opacity: 0.82;
+  --fs-bg-dot-spotlight-opacity: 0.75;
+
+  /* Create Account Shimmer Border CTA (light mode) */
+  --fs-shimmer-track: rgba(20, 184, 166, 0.32);
+  --fs-shimmer-core: #14b8a6;
+  --fs-shimmer-peak: #99f6e4;
+  --fs-shimmer-shadow-hover: 0 8px 20px -10px rgba(15, 118, 110, 0.42);
 }

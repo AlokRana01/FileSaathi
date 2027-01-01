@@ -1,4 +1,5 @@
-import React, { useRef } from "react";
+import React, { useId, useRef } from "react";
+import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { getNextRovingIndex } from "@/lib/a11y";
 
@@ -19,6 +20,13 @@ interface TabsProps<T extends string = string> {
   className?: string;
 }
 
+const INDICATOR_SPRING = {
+  type: "spring" as const,
+  stiffness: 320,
+  damping: 32,
+  mass: 0.9,
+};
+
 export function Tabs<T extends string = string>({
   options,
   value,
@@ -29,6 +37,7 @@ export function Tabs<T extends string = string>({
   className,
 }: TabsProps<T>) {
   const listRef = useRef<HTMLDivElement | null>(null);
+  const indicatorId = useId();
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, currentIdx: number) => {
     const enabledIndices = options
@@ -72,27 +81,47 @@ export function Tabs<T extends string = string>({
             onClick={() => onChange(opt.value)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             className={cn(
-              "fs-press inline-flex items-center justify-center gap-1.5 whitespace-nowrap font-medium",
+              "fs-press relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap font-medium transition-colors duration-[220ms]",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright focus-visible:ring-offset-1 focus-visible:ring-offset-canvas",
               "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45",
               fullWidth && "flex-1",
               variant === "pill"
                 ? cn(
-                    "min-h-[32px] rounded-md px-3 py-1.5 text-xs",
+                    "min-h-[34px] rounded-md px-3 py-1.5 text-xs",
                     active
-                      ? "bg-brand-deep text-white shadow-sm"
-                      : "text-text-muted hover:bg-surface-elevated hover:text-text-primary"
+                      ? "text-white"
+                      : "text-text-muted hover:bg-surface-elevated/70 hover:text-text-primary"
                   )
                 : cn(
-                    "-mb-px min-h-[36px] border-b-2 px-3 py-2 text-xs",
+                    "-mb-px min-h-[36px] border-b-2 border-transparent px-3 py-2 text-xs",
                     active
-                      ? "border-brand-bright text-brand-bright"
-                      : "border-transparent text-text-muted hover:border-strong hover:text-text-primary"
+                      ? "text-brand-bright"
+                      : "text-text-muted hover:border-strong hover:text-text-primary"
                   )
             )}
           >
-            {opt.icon && <span className="shrink-0" aria-hidden="true">{opt.icon}</span>}
-            <span>{opt.label}</span>
+            {active && variant === "pill" && (
+              <motion.span
+                layoutId={`fs-tab-pill-${indicatorId}`}
+                transition={INDICATOR_SPRING}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-md bg-brand-deep shadow-sm"
+              />
+            )}
+            {active && variant === "underline" && (
+              <motion.span
+                layoutId={`fs-tab-line-${indicatorId}`}
+                transition={INDICATOR_SPRING}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 -bottom-[2px] h-0.5 rounded-full bg-brand-bright"
+              />
+            )}
+            {opt.icon && (
+              <span className="relative z-10 shrink-0" aria-hidden="true">
+                {opt.icon}
+              </span>
+            )}
+            <span className="relative z-10">{opt.label}</span>
           </button>
         );
       })}
